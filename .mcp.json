@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "creative-blender": {
+      "type": "stdio",
+      "command": "docker",
+      "args": [
+        "compose",
+        "-f",
+        ".devcontainer/browser/compose.yaml",
+        "exec",
+        "-T",
+        "--user",
+        "abc",
+        "desktop",
+        "/opt/creative/venv/bin/python",
+        "/opt/creative/launch.py",
+        "blender"
+      ],
+      "tools": [
+        "*"
+      ]
+    }
+  }
+}

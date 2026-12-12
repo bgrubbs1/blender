@@ -1,0 +1,23 @@
+{
+  "servers": {
+    "creative-blender": {
+      "type": "stdio",
+      "command": "docker",
+      "args": [
+        "compose",
+        "--project-directory",
+        "${workspaceFolder}",
+        "-f",
+        "${workspaceFolder}/.devcontainer/browser/compose.yaml",
+        "exec",
+        "-T",
+        "--user",
+        "abc",
+        "desktop",
+        "/opt/creative/venv/bin/python",
+        "/opt/creative/launch.py",
+        "blender"
+      ]
+    }
+  }
+}
