@@ -1,5 +1,7 @@
 # Blender in a browser
 
+[Customize this app: website, AI rules, skills and project notes](customize/README.md)
+
 [Open your existing workspace](https://github.com/codespaces?repository_id=1493386236) · [Create another workspace](https://codespaces.new/bgrubbs1/blender/tree/browser-workspace?devcontainer_path=.devcontainer%2Fbrowser%2Fdevcontainer.json)
 
 This branch adds a browser environment to the upstream source fork. It runs the native Blender application using the maintained [LinuxServer streaming image](https://docs.linuxserver.io/images/docker-blender/). It does not compile this source checkout. Optional Copilot integration is documented in [COPILOT-WORKSPACE.md](COPILOT-WORKSPACE.md); it uses a separate repository-owned MCP bridge. The image supplies its own packaged version of Blender. A small image layer preserves the upstream launcher and forces OpenGL for software rendering; the default Vulkan backend showed viewport artifacts on the tested Codespaces VM. The `latest` image tag can change; check the version shown by the application when starting a new environment.
