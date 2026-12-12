@@ -1,0 +1,9 @@
+{
+  "name": "Blender",
+  "version": "5.3.1",
+  "tagline": "Model. Animate. Render.",
+  "intro": "The full Blender interface, available in a private browser session. Build scenes, shape materials and render your work with the native editor.",
+  "format": ".blend",
+  "accent": "#ffad66",
+  "tint": "#2e211b"
+}

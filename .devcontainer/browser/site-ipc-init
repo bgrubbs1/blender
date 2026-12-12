@@ -1,0 +1,17 @@
+#!/usr/bin/with-contenv bash
+set -eu
+mkdir -p /run/creative
+chown abc:abc /run/creative
+chmod 700 /run/creative
+# Upgrade only the known stock launch command; preserve custom profiles.
+for mode in openbox labwc; do
+  autostart="/config/.config/$mode/autostart"
+  if [ -f "$autostart" ] && [ "$(cat "$autostart")" = 'blender --python-expr "import bpy; bpy.context.preferences.inputs.use_mouse_continuous = False"' ]; then
+    cp -n "$autostart" "$autostart.before-creative-mcp"
+    cp /defaults/autostart "$autostart"
+    chown abc:abc "$autostart" "$autostart.before-creative-mcp"
+  fi
+done
+
+# Configure only the optional assistant URL; the native app keeps its normal login.
+python3 /opt/creative/web-ui/install.py --configure

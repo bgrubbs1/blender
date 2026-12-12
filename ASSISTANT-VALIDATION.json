@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "app": "blender",
+  "variant": "copilot",
+  "personal_account": "bgrubbs1",
+  "native_workflow": {
+    "copilot_tool": "get_addon_status",
+    "copilot_result": "PASS after fix",
+    "native_acceptance": "PASS",
+    "tools_discovered": 5,
+    "synthetic_workflow": "4x2x1 mesh; .blend save; 128x96 CPU render PNG; saved .blend reopened in native GUI",
+    "original_scene_restored_in_gui": true,
+    "saved_user_files_overwritten": false
+  },
+  "copilot_verification": "Live official personal client, explicit Allow Once approval, native tool response checked",
+  "scope": "Recorded native workflows plus bounded read-only Copilot calls. No exhaustive upstream feature test or model-driven editing test. No internal work service was contacted.",
+  "verified_at": "2026-12-12T14:00:40.671367-05:00"
+}
