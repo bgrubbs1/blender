@@ -92,3 +92,10 @@ blendcache_*
 
 /enterprise.local.json
 /enterprise-site*/
+
+# Public app customization; retain the other hidden-directory exclusions.
+!/.github/
+/.github/*
+!/.github/copilot-instructions.md
+!/.github/skills/
+!/.github/skills/**
