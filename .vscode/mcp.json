@@ -1,0 +1,15 @@
+{
+  "servers": {
+    "creative-blender": {
+      "type": "stdio",
+      "command": "python3",
+      "args": [
+        "${workspaceFolder}/tools/copilot_apps/bridge.py",
+        "--app",
+        "blender",
+        "--workspace",
+        "${workspaceFolder}"
+      ]
+    }
+  }
+}
