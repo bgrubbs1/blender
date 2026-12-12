@@ -1,0 +1,57 @@
+{
+  "verified_date": "2026-12-12",
+  "scope": "observed native and actual official Copilot checks; synthetic data only",
+  "transport_tests": {
+    "passed": 4
+  },
+  "compose_config": "PASS",
+  "pages": "built and HTTP 200; static launcher only",
+  "application": {
+    "app": "blender",
+    "branch": "site-copilot-upstream",
+    "commit": "3141a4a6ec4e88beb7a5b025778fba308c5180d1",
+    "native_version": "5.3.1",
+    "native_acceptance": "PASS",
+    "native_tools": 5,
+    "native_receipt": "/workspace/.creative-runs/upstream-794101689421447ea05469bd277bb6d9/receipt.json",
+    "browser_gui": "Blender 5.3.1 visibly rendered the acceptance scene",
+    "copilot": {
+      "client": "official VS Code Codespaces Chat",
+      "mode": "Copilot Fusion Standard",
+      "reported_included_model": "MAI Code 2 Flash",
+      "permissions": "Allow Once for each of execute_blender_code and get_scene_info; Manual permissions retained",
+      "fixture": "CopilotAcceptanceCube",
+      "requested_x": 0.25,
+      "verified_location": [
+        0.25,
+        0.0,
+        0.0
+      ],
+      "state": "PASS",
+      "evidence": "Observed UI tool completion for edit and readback; final Copilot reply reported observed location."
+    },
+    "native_roundtrip": {
+      "state": "PASS",
+      "method": "normal browser editor File Open; Trusted Source remained unchecked",
+      "verified_object": "CopilotAcceptanceCube",
+      "verified_dimensions": [
+        4,
+        2,
+        1
+      ],
+      "saved_file": "/workspace/.creative-runs/upstream-794101689421447ea05469bd277bb6d9/project.blend",
+      "guard": "upstream safe mode still enabled; script library loading remains blocked"
+    },
+    "post_reopen_native_acceptance": {
+      "state": "PASS",
+      "tools": 5,
+      "commit": "07420f757b97a3be7a21c596565a18993d95974f",
+      "folder": "/workspace/.creative-runs/upstream-9b35623055ff453ca13b4a05b3a15e13"
+    }
+  },
+  "limits": [
+    "work-PC access not tested",
+    "heavy rendering and GPU performance not tested",
+    "Copilot outputs still require review"
+  ]
+}
