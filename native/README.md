@@ -8,6 +8,12 @@ Open `https://bgrubbs1.github.io/blender/native/` in a current desktop browser
 with hardware WebGPU. Allow the initial download, then choose **Launch Blender**.
 A mouse and keyboard are recommended. Phone compatibility is not established.
 
+Blender opens in its native **Scripting** workspace: the 3D view and Python
+console are on the left, the text editor is in the center, and the scene and
+properties panels are on the right. Switch workspaces using Blender's normal
+tabs. This startup layout was visually checked in the browser on December 12,
+2026; it does not resolve the separate editor-host isolation limitation.
+
 ## Files you can adjust
 
 | File | Purpose |

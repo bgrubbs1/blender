@@ -32,6 +32,9 @@ try {
   } else {
     sessionStorage.removeItem('blender-native-isolation-reload');
     if (!navigator.gpu) throw new Error('WebGPU is unavailable. Use an updated browser with hardware acceleration.');
+    // Match Blender's native Scripting workspace: viewport, console, text
+    // editor and properties. This changes the startup layout, not the scene.
+    window.__BARGS = ['--python-expr', "import bpy; bpy.context.window.workspace = bpy.data.workspaces['Scripting']"];
     await import('./assets/index-H44TIe2s.js');
     // Use the port's download save path on every browser. This keeps Save
     // usable without granting a web page persistent access to a local folder.
