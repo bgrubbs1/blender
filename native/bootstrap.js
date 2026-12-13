@@ -1,5 +1,5 @@
 import { installBrowserBridge } from './copilot-bridge.mjs?v=cedc05d4d0245d0c';
-import { checkRuntimeSupport, installStartupMonitor } from './startup.mjs?v=16b882037ba7a08f';
+import { checkRuntimeSupport, installStartupMonitor, withMemoryDeadline } from './startup.mjs?v=40c995d1a747a7b3';
 // Usage: serve this directory over HTTPS, or http://localhost for development.
 // The worker provides the strict isolation required by WASM threads on Pages.
 const status = document.getElementById('splash-status');
@@ -19,7 +19,7 @@ try {
       throw new Error('This browser needs HTTPS and service workers to run Blender.');
     }
     status.textContent = 'Preparing secure browser memory…';
-    const registration = await navigator.serviceWorker.register('./coi-serviceworker.js', { scope: './', updateViaCache: 'none' });
+    const registration = await withMemoryDeadline(window, navigator.serviceWorker.register('./coi-serviceworker.js', { scope: './', updateViaCache: 'none' }));
     const updating = registration.installing || registration.waiting;
     if (updating && updating.state !== 'activated') {
       await new Promise((resolve, reject) => {
@@ -36,7 +36,7 @@ try {
         changed();
       });
     }
-    await navigator.serviceWorker.ready;
+    await withMemoryDeadline(window, navigator.serviceWorker.ready);
     if (!navigator.serviceWorker.controller) {
       await new Promise((resolve, reject) => {
         const timeout = setTimeout(() => reject(new Error('Browser isolation setup timed out. Refresh to retry.')), 15000);
