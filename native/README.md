@@ -75,5 +75,7 @@ served from a plain Python HTTP server without special response headers:
 - The normal File → Save command downloaded a 98,465-byte `.blend` project.
 - **Open .blend** brought that downloaded project back through Blender's file
   browser and restored its original scene after a deliberate position change.
+- The deployed GitHub Pages copy also passed normal editing, project download,
+  and reimport; reopening restored X = 2 after a further deliberate move.
 
 Phone support, complex rendering, and Copilot control remain unverified.
