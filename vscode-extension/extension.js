@@ -1,7 +1,7 @@
 // Usage: run "Blender: Open Browser Editor", launch Blender, then choose Connect Copilot.
 const vscode = require('vscode');
 const APP_ORIGIN = 'https://bgrubbs1.github.io';
-const APP_URL = `${APP_ORIGIN}/blender/native/?editor=0.2.4`;
+const APP_URL = `${APP_ORIGIN}/blender/native/?editor=0.2.5`;
 let panel, channel, connected = false;
 const pending = new Map();
 
@@ -38,6 +38,22 @@ function request(operation, input, cancellation) {
 }
 
 function activate(context) {
+  // Read-only, session-memory exports let the host preview read real bytes via
+  // the public filesystem API, without writing project images into the repo.
+  const exports = new Map();
+  const entryFor = uri => {
+    const entry = exports.get(uri.toString());
+    if (!entry) throw vscode.FileSystemError.FileNotFound(uri);
+    return entry;
+  };
+  const readonly = () => { throw vscode.FileSystemError.NoPermissions('Blender PNG exports are read-only.'); };
+  context.subscriptions.push(vscode.workspace.registerFileSystemProvider('blender-png', {
+    onDidChangeFile: () => ({ dispose() {} }), watch: () => ({ dispose() {} }),
+    stat: uri => { const entry = entryFor(uri); return { type: vscode.FileType.File, ctime: entry.time, mtime: entry.time, size: entry.bytes.length }; },
+    readFile: uri => entryFor(uri).bytes,
+    readDirectory: readonly, writeFile: readonly, createDirectory: readonly, delete: readonly, rename: readonly,
+  }, { isReadonly: true, isCaseSensitive: true }));
+  context.subscriptions.push({ dispose() { exports.clear(); } });
   vscode.commands.executeCommand('setContext', 'blenderBrowser.connected', false);
   context.subscriptions.push(vscode.commands.registerCommand('blenderBrowser.open', () => {
     if (panel) { panel.reveal(vscode.ViewColumn.One); return; }
@@ -101,12 +117,12 @@ function activate(context) {
           if (bytes.length > 16 * 1024 * 1024 || ![137,80,78,71,13,10,26,10].every((byte, index) => bytes[index] === byte)) throw new Error('Invalid PNG or image exceeds the 16 MB editor preview limit.');
           const command = 'workbench.action.chat.openImageInCarousel';
           if (!(await vscode.commands.getCommands(true)).includes(command)) throw new Error('This editor version has no Images Preview download support. Open the standalone Blender page to download.');
-          // VS Code transports extension Uint8Array arguments as VSBuffer. Its
-          // collection image path supports VSBuffer; the single-image argument
-          // guard only accepts Uint8Array and silently ignores the transported one.
+          const uri = vscode.Uri.from({ scheme: 'blender-png', path: `/${crypto.randomUUID()}/${message.name}` });
+          while (exports.size >= 4) exports.delete(exports.keys().next().value);
+          exports.set(uri.toString(), { bytes, time: Date.now() });
           await vscode.commands.executeCommand(command, { startIndex: 0, collection: {
             id: crypto.randomUUID(), title: 'Blender PNG — choose Download',
-            sections: [{ title: '', images: [{ id: crypto.randomUUID(), name: message.name, mimeType: 'image/png', data: bytes }] }],
+            sections: [{ title: '', images: [{ id: crypto.randomUUID(), name: message.name, mimeType: 'image/png', uri }] }],
           } });
           await panel?.webview.postMessage({ type: 'blender-export-result', channel: activeChannel, id: message.id, ok: true });
         } catch (error) {

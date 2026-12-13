@@ -3,11 +3,15 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const crypto = require('node:crypto').webcrypto;
-let open, disposed, receive, html, createCount = 0, revealCount = 0;
+let open, disposed, receive, html, exportProvider, createCount = 0, revealCount = 0;
 const tools = new Map(), commands = [], sent = [];
 class Part { constructor(value) { this.value = value; } }
 class Markdown { constructor() { this.value = ''; } appendText(text) { this.value += text; return this; } appendCodeblock(text) { this.code = text; return this; } }
 const vscode = {
+  Uri: { from: value => ({ ...value, toString() { return `${this.scheme}:${this.path}`; } }) },
+  FileType: { File: 1 },
+  FileSystemError: { FileNotFound: () => new Error('File not found'), NoPermissions: () => new Error('Read-only') },
+  workspace: { registerFileSystemProvider: (scheme, provider, options) => { assert.equal(scheme, 'blender-png'); assert.equal(options.isReadonly, true); exportProvider = provider; return {}; } },
   ViewColumn: { One: 1 },
   LanguageModelTextPart: Part, LanguageModelToolResult: Part,
   LanguageModelDataPart: { image: (bytes, mime) => ({ bytes, mime }) }, MarkdownString: Markdown,
@@ -44,7 +48,7 @@ vm.runInNewContext(script, {
   document: { getElementById: id => elements[id] }, window: { addEventListener: (_type, handler) => { windowReceive = handler; } },
   acquireVsCodeApi: () => ({ postMessage: message => forwarded.push(message) }),
 });
-assert.equal(elements.blender.src, 'https://bgrubbs1.github.io/blender/native/?editor=0.2.4');
+assert.equal(elements.blender.src, 'https://bgrubbs1.github.io/blender/native/?editor=0.2.5');
 elements.blender.onload(); assert.equal(childMessages[0][1], 'https://bgrubbs1.github.io');
 const event = { origin: 'https://bgrubbs1.github.io', source, data: { type: 'blender-bridge-connection', channel, connected: true } };
 windowReceive({ ...event, origin: 'https://other.test' });
@@ -75,7 +79,11 @@ assert.equal(childMessages.length, 3);
   const image = preview[1].collection.sections[0].images[0];
   assert.equal(image.name, 'Render_Result.png');
   assert.equal(image.mimeType, 'image/png');
-  assert.deepEqual([...image.data], [137,80,78,71,13,10,26,10]);
+  assert.equal(image.uri.scheme, 'blender-png');
+  assert.deepEqual([...exportProvider.readFile(image.uri)], [137,80,78,71,13,10,26,10]);
+  assert.equal(exportProvider.stat(image.uri).size, 8);
+  assert.throws(() => exportProvider.writeFile(image.uri, new Uint8Array()), /Read-only/);
+  assert.throws(() => exportProvider.readFile(vscode.Uri.from({ scheme: 'blender-png', path: '/other.png' })), /not found/);
   assert.equal(sent.at(-1).type, 'blender-export-result');
   assert.equal(sent.at(-1).ok, true);
   const previewCount = commands.length;
