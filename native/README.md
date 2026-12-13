@@ -93,4 +93,11 @@ served from a plain Python HTTP server without special response headers:
 - The deployed GitHub Pages copy also passed normal editing, project download,
   and reimport; reopening restored X = 2 after a further deliberate move.
 
+The same runtime also loaded in the repository VSIX's editor frame, alongside
+the official personal Copilot pane. Normal object movement and Python execution
+passed there. Native Save produced a persistent download link; the test browser
+cannot retrieve blob downloads from embedded frames, so an embedded download
+receipt and downloaded-project reimport are not claimed. See
+[the editor test record](../vscode-extension/validation.json).
+
 Phone support, complex rendering, and Copilot control remain unverified.

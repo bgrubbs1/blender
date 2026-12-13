@@ -5,6 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const handlers = new Map();
 let requests = 0;
+const fetchOptions = [];
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../coi-serviceworker.js'), 'utf8'), {
   self: {
     location: { origin: 'https://example.test' },
@@ -14,14 +15,15 @@ vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../coi-serviceworker.js
     clients: { claim() {} },
   },
   URL, Headers, Response,
-  fetch: async () => {
+  fetch: async (_request, options) => {
     requests++;
+    fetchOptions.push(options);
     return new Response('wasm fixture', { headers: { 'Content-Type': 'application/wasm', 'Content-Encoding': 'gzip', 'Content-Length': '12' } });
   },
 });
-async function request(url) {
+async function request(url, mode = 'same-origin') {
   let response;
-  handlers.get('fetch')({ request: { url, cache: 'default', mode: 'same-origin' }, respondWith: value => { response = value; } });
+  handlers.get('fetch')({ request: { url, cache: 'default', mode }, respondWith: value => { response = value; } });
   return response;
 }
 (async () => {
@@ -38,5 +40,8 @@ async function request(url) {
   assert.equal(response.headers.has('Content-Encoding'), false);
   assert.equal(response.headers.has('Content-Length'), false);
   assert.equal(await response.text(), 'wasm fixture');
+  assert.equal(fetchOptions[0], undefined);
+  await request('https://example.test/blender/native/?editor=0.1.4', 'navigate');
+  assert.equal(fetchOptions[1].cache, 'no-cache');
   console.log('PASS: strict isolation, response preservation, and scope boundaries');
 })().catch(error => { console.error(error); process.exitCode = 1; });
