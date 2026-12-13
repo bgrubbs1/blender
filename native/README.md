@@ -1,0 +1,130 @@
+# Blender in your browser — experimental preview
+
+This preview executes Blender 5.3.0 Alpha as WebAssembly on the visitor's device,
+with a WebGPU graphics backend. GitHub Pages serves static files. It does not
+start a Codespace, stream a remote desktop, or require a Blender desktop install.
+
+Open `https://bgrubbs1.github.io/blender/native/` in a current desktop browser
+with hardware WebGPU. Allow the initial download, then choose **Launch Blender**.
+A mouse and keyboard are recommended. Safari/iOS 27 or later is required for WebAssembly Promise Integration; the page also checks isolated shared memory and a real WebGPU adapter before downloading the large runtime. Physical iPhone operation remains under verification.
+
+Blender opens in its native **Scripting** workspace: the 3D view and Python
+console are on the left, the text editor is in the center, and the scene and
+properties panels are on the right. Switch workspaces using Blender's normal
+tabs. This startup layout was visually checked in the browser on December 12,
+2026.
+
+## Files you can adjust
+
+| File | Purpose |
+| --- | --- |
+| `index.html`, `preview.css` | Startup page and presentation |
+| `bootstrap.js` | Browser checks and startup |
+| `coi-serviceworker.js` | Strict memory isolation for WebAssembly threads |
+| `copilot-bridge.mjs` | Per-session editor connection and tool queue |
+| `copilot_bridge.py` | Scene inspection, approved bpy code, and named project operations |
+| `gpu-capture.mjs` | Capture rendered WebGPU pixels for Copilot |
+| `assets/` | Upstream compiled loader and styles |
+| `blender.js`, `blender.wasm.zst` | Compiled Blender runtime |
+| `assets.tar.zst` | Python, Blender scripts, fonts, and startup resources |
+| `upstream-artifacts.json` | Download identity, source revisions, and checksums |
+
+After editing web files, run `python3 native/tools/prepare.py` from the site
+root before publishing. It versions startup script/style URLs and refreshes
+checksums so browser caches cannot combine old startup code with the new page.
+
+Local check, with Python 3: `python3 -m http.server 8187 --bind 127.0.0.1`
+from the site root, then visit `http://localhost:8187/native/`.
+No special server headers are needed: the worker adds strict COOP/COEP inside
+this preview's URL scope. Document-Isolation-Policy also lets a supporting
+browser isolate the app inside a non-isolated editor frame. No browser security
+protections are disabled. Chromium 137 or later supports this policy.
+
+## Saving and limits
+
+Use Blender's save command to download a `.blend` file. This deployment selects
+the port's download path on all browsers and keeps a **Download .blend** link
+available after saving if the automatic download is suppressed. Browser storage can be cleared or
+evicted; keep downloaded project backups. This is an alpha port, not a promise
+of desktop feature parity. Large scenes, rendering, add-ons, file access,
+animation, and import/export need separate compatibility testing.
+
+To bring a saved project back, choose **Open .blend** in the small bottom bar,
+select a local project, then select that project in Blender's file browser.
+The file is copied into browser storage and is not uploaded to a server.
+
+Copilot connects through the [repository's browser editor extension](../vscode-extension/README.md).
+Launch the app in that editor and choose **Connect Copilot** in the bottom bar.
+The official personal Copilot client can then inspect the scene, receive an
+actual GPU-frame image, run approved bpy Python, and save or reopen named browser
+projects. **Disconnect Copilot** disables new calls. The earlier desktop MCP
+bridge targets a different runtime.
+
+Named tool saves live in `/opfs/home/projects/`. Native Save also keeps a
+separate timestamped project copy there. **Saved projects** opens this directory
+in Blender. No project file is automatically committed to GitHub or uploaded to
+the Codespace. Invoked Copilot tools send their scene results and requested
+images to the official Copilot client. This page includes no model API key,
+standalone chat client, telemetry, or remote project storage.
+
+## Upstream source and license
+
+Port by [HeyPuter/blender-wasm](https://github.com/HeyPuter/blender-wasm), using
+release `1.0.0`, asset `blender8-1.tar.gz` (uploaded October 20, 2026).
+The published build harness at
+[`e73ddff`](https://github.com/HeyPuter/blender-wasm/tree/e73ddff77079dc96b2a7af6e7b843a7ecfbbb11a)
+pins the Blender fork at
+[`fe16888`](https://github.com/HeyPuter/blender/tree/fe16888d9e1e5eee3070535a221dd9ae2d671a77).
+Follow that harness's Makefile and scripts to rebuild the runtime. The release
+reports build hash `b6031d3d41c3` at runtime; it does not match that source pin.
+This preview retains the upstream binary unchanged and records both identities.
+
+The port's GPL license is included as `COPYING`; Blender and bundled components
+retain their upstream licenses and notices. Changes here remove external fonts
+and analytics, retain upstream attribution, and add scoped Pages isolation.
+No Blender Foundation endorsement is implied.
+
+The embedded isolation approach was informed by the public
+[WordPress Playground service worker](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/remote/service-worker.ts)
+and Chrome's [Document Isolation Policy documentation](https://developer.chrome.com/blog/document-isolation-policy).
+This deployment uses strict `isolate-and-require-corp` with self-hosted resources;
+it does not copy Playground's runtime or credentialless request behavior.
+
+## Verification on December 12, 2026
+
+The preview was tested in a desktop browser using an Apple Metal WebGPU adapter,
+served from a plain Python HTTP server without special response headers:
+
+- Actual Blender interface loaded through the scoped isolation worker.
+- Moving the cube with normal Blender keys produced X = 2.0.
+- Python console created location keyframes at frames 1 and 24.
+- Saving and reopening `/opfs/home/browser-native-test.blend` restored the scene;
+  frame 1 evaluated to X = 2.0 and frame 24 to X = 4.0.
+- The normal File → Save command downloaded a 98,465-byte `.blend` project.
+- **Open .blend** brought that downloaded project back through Blender's file
+  browser and restored its original scene after a deliberate position change.
+- The deployed GitHub Pages copy also passed normal editing, project download,
+  and reimport; reopening restored X = 2 after a further deliberate move.
+
+The browser editor integration also passed live checks with official personal
+Copilot: scene inspection, approved Python geometry creation and edits, save,
+reopen, and an actual viewport PNG. A 119,757-byte project restored the test
+object from X=9 to the saved X=2. Its SHA-256 matched before and after reopening,
+and the file survived a full browser/editor reload. The GPU capture path was
+verified by Copilot describing the visible interface. See
+[the editor test record](../vscode-extension/validation.json).
+
+The test browser cannot verify an external embedded download receipt or local
+file reimport for this editor frame. Browser project-store persistence and
+reopening are verified. Phone support, complex rendering, large scenes, and full
+desktop feature parity remain unverified.
+
+## Safari startup correction — December 13, 2026
+
+The original build failed in Safari 27.2 with `GLSL 4.30 is not supported`, then `Blender quit`. Wink reported OpenGL 3.2. The browser bootstrap now selects Mesa's OpenGL 4.3 and GLSL 430 parser profiles, matching this Blender build's startup shaders. Actual WebGPU device limits, feature queries and validation remain in place; this adjustment does not establish complete OpenGL or desktop Blender feature parity.
+
+The candidate rendered Blender's real Scripting workspace in desktop Safari. A Python console edit, new .blend save, unsaved position change and reopen restored the cube to X=2.0. An iOS 27 Simulator had no WebGPU adapter, so it cannot prove physical iPhone rendering. The updated page rejects that case before downloading the runtime.
+
+`startup.mjs` enables file controls and starts the Copilot bridge only after runtime initialization and a real first-frame message. Native exits, shader failures, aborts, script errors and a bounded three-minute startup deadline now show an error and Reload Blender; project storage is not cleared. The renderer compatibility change leaves the WebAssembly binary unchanged.
+
+Regression checks: `node native/tests/startup.test.mjs` and the existing native, Python and extension checks. See [startup verification](verification/safari-startup-20261213.json).

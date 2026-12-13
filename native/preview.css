@@ -1,0 +1,8 @@
+/* Usage: adjust the startup page here; Blender draws its own interface. */
+body { font-family: system-ui, sans-serif; }
+.credit-badge { max-width: calc(100vw - 24px); flex-wrap: wrap; }
+#open-blend, #saved-projects, #connect-copilot { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+#open-blend:disabled, #saved-projects:disabled, #connect-copilot:disabled { opacity: .5; cursor: default; }
+#file-status:empty { display: none; }
+.startup-error { max-width: 34rem; margin: 16px 0 0; color: #8d241a; font-size: 15px; line-height: 1.5; text-align: left; overflow-wrap: anywhere; }
+.startup-error[hidden] { display: none; }

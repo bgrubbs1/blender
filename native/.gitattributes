@@ -1,0 +1,2 @@
+# Keep the upstream generated runtime byte-for-byte; its emitter adds spaces.
+blender.js -whitespace
