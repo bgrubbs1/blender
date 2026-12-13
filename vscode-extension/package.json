@@ -2,22 +2,43 @@
   "name": "blender-browser-editor",
   "displayName": "Blender Browser Editor",
   "description": "Open browser-native Blender inside the repository editor.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "bgrubbs1",
   "license": "GPL-2.0-or-later",
-  "engines": { "vscode": "^1.105.0" },
-  "categories": ["Other"],
+  "engines": {
+    "vscode": "^1.105.0"
+  },
+  "categories": [
+    "Other"
+  ],
   "browser": "./extension.js",
   "main": "./extension.js",
-  "extensionKind": ["ui"],
+  "extensionKind": [
+    "ui",
+    "workspace"
+  ],
   "capabilities": {
     "virtualWorkspaces": true,
-    "untrustedWorkspaces": { "supported": true }
+    "untrustedWorkspaces": {
+      "supported": true
+    }
   },
   "contributes": {
     "commands": [
-      { "command": "blenderBrowser.open", "title": "Blender: Open Browser Editor", "icon": "$(preview)" }
+      {
+        "command": "blenderBrowser.open",
+        "title": "Blender: Open Browser Editor",
+        "icon": "$(preview)"
+      }
     ]
   },
-  "repository": { "type": "git", "url": "https://github.com/bgrubbs1/blender" }
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bgrubbs1/blender"
+  },
+  "files": [
+    "extension.js",
+    "README.md",
+    "COPYING"
+  ]
 }
