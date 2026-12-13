@@ -6,6 +6,14 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 page = root / 'index.html'
+startup = root / 'bootstrap.js'
+script = startup.read_text()
+for name in ('copilot-bridge.mjs', 'copilot_bridge.py'):
+    version = hashlib.sha256((root / name).read_bytes()).hexdigest()[:16]
+    script, count = re.subn(r'\./' + re.escape(name) + r'(?:\?v=[a-f0-9]+)?', f'./{name}?v={version}', script)
+    if count != 1:
+        raise ValueError(f'Expected one {name} reference, found {count}')
+startup.write_text(script)
 html = page.read_text()
 for name in ('bootstrap.js', 'preview.css'):
     version = hashlib.sha256((root / name).read_bytes()).hexdigest()[:16]

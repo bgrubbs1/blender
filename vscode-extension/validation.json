@@ -1,39 +1,45 @@
 {
   "date": "2026-12-12",
-  "status": "browser_interface_and_editing_passed",
-  "desktop_install_required_for_tests": false,
-  "lightweight_github_editor": {
-    "repository_open": "passed",
-    "official_copilot_chat": "unavailable for the web platform"
-  },
-  "existing_codespaces_web_client": {
-    "personal_copilot_response": "BROWSER_COPILOT_READY",
-    "extension_0_1_2_install": "passed",
-    "open_blender_editor_tab": "passed",
-    "show_copilot_opens_side_pane": "passed",
-    "isolated_browser_memory": "available in the Blender child document through strict Document-Isolation-Policy",
-    "threaded_blender_startup": "passed",
-    "compatibility_error_display": "historical 0.1.2 check passed",
-    "extension_0_1_4_install": "passed; installed and extension host reloaded",
-    "native_scripting_layout": "passed",
-    "normal_object_movement": "passed; cube X = 2.0",
-    "python_console": "passed; printed EMBEDDED_X 2.0",
-    "save_prepares_persistent_download_link": "passed; native save produced a blob link and Project ready to download status",
-    "downloaded_project_receipt": "unverified; test browser rejects blob download retrieval from embedded frames",
-    "downloaded_project_reimport": "not tested in embedded editor"
-  },
-  "local_checks": {
-    "syntax": "passed",
-    "independent_frame_launch_origin_validation_lifecycle_and_chat_routing": "passed",
-    "nonisolated_parent_shared_wasm_memory_roundtrip": "42 / 42",
-    "blender_scripting_inside_cross_origin_sandboxed_frame": "passed",
-    "persistent_download_bytes_filename_and_old_url_cleanup": "passed"
-  },
-  "wasm_scene_control_from_copilot": "not implemented",
-  "full_combined_workflow": "Browser-native Blender and official personal Copilot are displayed together. Automatic Copilot scene control is not implemented. Embedded download receipt and reimport remain unverified.",
-  "historical_editor_host_checks": {
-    "default": "webview works; isolated memory unavailable",
-    "vscode-coi=on": "webviews refused to load",
-    "vscode-coi=3": "webview works; isolated memory unavailable"
+  "version": "0.2.0",
+  "status": "live_verification_in_progress",
+  "local_checks": "syntax, six tools, connection/origin checks, image response, overwrite guards and disabled project scripts passed",
+  "previous_0_1_4": {
+    "date": "2026-12-12",
+    "status": "browser_interface_and_editing_passed",
+    "desktop_install_required_for_tests": false,
+    "lightweight_github_editor": {
+      "repository_open": "passed",
+      "official_copilot_chat": "unavailable for the web platform"
+    },
+    "existing_codespaces_web_client": {
+      "personal_copilot_response": "BROWSER_COPILOT_READY",
+      "extension_0_1_2_install": "passed",
+      "open_blender_editor_tab": "passed",
+      "show_copilot_opens_side_pane": "passed",
+      "isolated_browser_memory": "available in the Blender child document through strict Document-Isolation-Policy",
+      "threaded_blender_startup": "passed",
+      "compatibility_error_display": "historical 0.1.2 check passed",
+      "extension_0_1_4_install": "passed; installed and extension host reloaded",
+      "native_scripting_layout": "passed",
+      "normal_object_movement": "passed; cube X = 2.0",
+      "python_console": "passed; printed EMBEDDED_X 2.0",
+      "save_prepares_persistent_download_link": "passed; native save produced a blob link and Project ready to download status",
+      "downloaded_project_receipt": "unverified; test browser rejects blob download retrieval from embedded frames",
+      "downloaded_project_reimport": "not tested in embedded editor"
+    },
+    "local_checks": {
+      "syntax": "passed",
+      "independent_frame_launch_origin_validation_lifecycle_and_chat_routing": "passed",
+      "nonisolated_parent_shared_wasm_memory_roundtrip": "42 / 42",
+      "blender_scripting_inside_cross_origin_sandboxed_frame": "passed",
+      "persistent_download_bytes_filename_and_old_url_cleanup": "passed"
+    },
+    "wasm_scene_control_from_copilot": "not implemented",
+    "full_combined_workflow": "Browser-native Blender and official personal Copilot are displayed together. Automatic Copilot scene control is not implemented. Embedded download receipt and reimport remain unverified.",
+    "historical_editor_host_checks": {
+      "default": "webview works; isolated memory unavailable",
+      "vscode-coi=on": "webviews refused to load",
+      "vscode-coi=3": "webview works; isolated memory unavailable"
+    }
   }
 }

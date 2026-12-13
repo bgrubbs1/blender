@@ -53,9 +53,12 @@ try {
     sessionStorage.removeItem(retryKey);
     reportState('isolated');
     if (!navigator.gpu) throw new Error('WebGPU is unavailable. Use an updated browser with hardware acceleration.');
-    // Match Blender's native Scripting workspace: viewport, console, text
-    // editor and properties. This changes the startup layout, not the scene.
-    window.__BARGS = ['--python-expr', "import bpy; bpy.context.window.workspace = bpy.data.workspaces['Scripting']"];
+    const { installBrowserBridge } = await import('./copilot-bridge.mjs?v=53969821b24e3b4b');
+    const pythonResponse = await fetch('./copilot_bridge.py?v=65fed1b5e49dbbe5', { cache: 'no-cache' });
+    if (!pythonResponse.ok) throw new Error('Could not load the browser Copilot bridge. Refresh to retry.');
+    const pythonBridge = new Uint8Array(await pythonResponse.arrayBuffer());
+    const bridge = installBrowserBridge(window, document);
+    window.__BARGS = ['--disable-autoexec', '--python', '/copilot_bridge.py'];
     await import('./assets/index-H44TIe2s.js');
     // Use the port's download save path on every browser. This keeps Save
     // usable without granting a web page persistent access to a local folder.
@@ -65,9 +68,12 @@ try {
       if (!module) return;
       const initialize = module.onRuntimeInitialized;
       module.onRuntimeInitialized = () => {
+        module.FS.writeFile('/copilot_bridge.py', pythonBridge);
         initialize?.();
         module.ccall('blender_web_set_has_fsaccess', null, ['number'], [0]);
         document.getElementById('open-blend').disabled = false;
+        document.getElementById('saved-projects').disabled = false;
+        bridge.start(module);
         reportState('ready');
       };
     }, { once: true });
@@ -81,20 +87,27 @@ try {
       try {
         const module = window.Module;
         const bytes = module.FS.readFile(path);
+        module.FS.mkdirTree('/opfs/home/projects');
+        const stem = (path.split('/').pop() || 'project').replace(/\.blend$/i, '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40) || 'project';
+        const archive = `${stem}-${Date.now()}-${crypto.randomUUID().slice(0, 8)}.blend`;
+        module.FS.writeFile(`/opfs/home/projects/${archive}`, bytes);
         const nextUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
         if (downloadUrl) URL.revokeObjectURL(downloadUrl);
         downloadUrl = nextUrl;
         download.href = downloadUrl;
         download.download = path.split('/').pop() || 'untitled.blend';
         download.hidden = false;
-        fileStatus.textContent = 'Project ready to download.';
+        fileStatus.textContent = 'Saved in browser storage; download a backup.';
         download.click();
-        module.FS.unlink(path);
+        if (path.startsWith('/tmp/websave/')) module.FS.unlink(path);
       } catch (error) {
         fileStatus.textContent = `Download preparation failed: ${error.message}`;
       }
     };
     document.getElementById('open-blend').addEventListener('click', () => fileInput.click());
+    document.getElementById('saved-projects').addEventListener('click', () => {
+      window.Module.ccall('blender_web_file_open_at', null, ['string'], ['/opfs/home/projects/']);
+    });
     fileInput.addEventListener('change', async () => {
       const file = fileInput.files[0];
       if (!file) return;

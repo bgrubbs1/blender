@@ -1,82 +1,92 @@
-# Blender inside the repository editor — experimental integration
+# Browser Blender with personal Copilot — experimental
 
-Version 0.1.4 loads real browser-native Blender in an editor tab beside the
-host's official Copilot view. Blender uses Document-Isolation-Policy inside its
-own frame, so the editor parent does not need shared memory. The runtime runs
-on your device's WebGPU; it is not a streamed desktop.
+Version 0.2.0 adds official VS Code language model tools for the browser-native
+Blender instance. Live integration verification is in progress; the current
+record is `validation.json`. Blender executes locally in the browser through
+WebAssembly and WebGPU. The existing personal Codespace hosts the editor and
+its official Copilot extension; no desktop Blender or VS Code install is needed.
 
-## Live checks on December 12, 2026
+## Start
 
-| Check | Result |
+Install this repository's `blender-browser-editor-0.2.0.vsix` in the existing
+personal Codespace with `code --install-extension /tmp/blender-browser-editor-0.2.0.vsix`.
+Reload the editor when prompted. Run **Blender: Open Browser Editor**, choose
+**Launch Blender**, then **Connect Copilot** in Blender's bottom bar. **Show
+Copilot** opens the real editor Chat pane. Use a current desktop Chromium browser
+with WebGPU and Document-Isolation-Policy support.
+
+## Tools
+
+| Chat reference | Purpose |
 | --- | --- |
-| VSIX installation and activation in the existing personal Codespace | Passed |
-| Real Blender Scripting interface inside the editor | Passed |
-| Object movement and Python console | Passed; cube X = 2.0 |
-| Official personal Copilot | Responded BROWSER_COPILOT_READY in the earlier client test; its actual Chat pane opens beside Blender |
-| Native Save prepares a persistent Download .blend link | Passed |
-| Download receipt and downloaded project reimport inside the editor | Unverified: the test browser cannot retrieve embedded blob downloads |
-| Copilot directly controls or sees the WebAssembly scene | Not implemented |
+| `#browserBlenderScene` | Read real scene objects and transforms |
+| `#browserBlenderView` | Send the actual Blender canvas image to Copilot |
+| `#browserBlenderPython` | Run approved Python with bpy in browser Blender |
+| `#browserBlenderProjects` | List saved browser projects |
+| `#browserBlenderSave` | Save a named .blend, with file size and SHA-256 |
+| `#browserBlenderOpen` | Reopen a saved .blend with project scripts disabled |
 
-No desktop Blender or VS Code installation was required. The existing Codespace
-still hosts the editor's extension runtime. Lightweight github.dev alone did not
-provide an installable official Copilot Chat extension in the test.
+Example prompt: "Use the browser Blender tools to inspect the scene, add a
+red cube, take a viewport image, and save it as my-scene.blend."
 
-## Package and source
+These tools target this browser's scene. The older desktop MCP bridge controls
+a separate runtime. Copilot uses its official personal sign-in and normal tool
+confirmation flow. Python has access to bpy and the runtime's browser files;
+review its proposed code. An already-running Python operation cannot be forcibly
+stopped by cancelling the chat request. A timed-out request requires inspection
+before retrying.
 
-The dependency-free extension entry is `extension.js`. `package.json` declares
-**Blender: Open Browser Editor**. The versioned VSIX includes the source and GPL
-license and is built with Microsoft's official `@vscode/vsce` packager. This is
-an experimental prototype, not a Marketplace release.
+## Project files
 
-Inside a GitHub Codespace, download this repository's versioned VSIX and run
-`code --install-extension /tmp/blender-browser-editor-0.1.4.vsix`, then run
-**Blender: Open Browser Editor** from the Command Palette. **Show Copilot** opens
-the actual editor Chat view. It does not replace the official client or prove
-that an AI model is connected.
+Named tool saves go into `/opfs/home/projects/` in the browser runtime. Normal
+native Save also retains a timestamped project copy and provides a persistent
+**Download .blend** backup link. **Saved projects** opens Blender's file browser
+at that directory. Opening through the tool keeps the current UI layout and
+disables embedded project scripts. Browser storage can be evicted; downloaded
+backups remain necessary. Nothing automatically commits project files to GitHub
+or uploads them to the Codespace.
 
-Direct installation from a hosted extension URL failed with `Failed to fetch`
-in both tested clients. The verified installation route was a packaged VSIX
-inside the existing Codespace. One-click installation in the lightweight GitHub
-editor is not established.
-
-## Compatibility and AI control
-
-Use a current desktop Chromium browser with WebGPU and Document-Isolation-Policy
-(Chromium 137 or later). The scoped service worker supplies strict isolation;
-no host security flags or certificate exceptions are needed.
-
-Official personal Copilot was tested in an existing Codespaces web client.
-Lightweight github.dev / vscode.dev did not offer an installable official
-Copilot Chat extension in that test. A Codespace is still a hosted editor
-extension runtime; Blender itself executes in your browser, not on its desktop.
-
-Copilot control of the WebAssembly scene is not implemented. Opening Chat beside
-Blender alone does not give Copilot access to the scene, canvas, or Python console.
-
-## Checks
-
-From the repository root: `node --check vscode-extension/extension.js` and
-`node vscode-extension/test.cjs`.
-
-References: Microsoft's [web extension guide](https://code.visualstudio.com/api/extension-guides/web-extensions),
-[webview guide](https://code.visualstudio.com/api/extension-guides/webview), and
-GitHub's [Copilot in Codespaces guide](https://docs.github.com/en/codespaces/reference/using-github-copilot-in-github-codespaces).
-
-## Connection map
+## Connection and customization
 
 ```mermaid
 flowchart LR
-  Repo[Repository files] --> Pages[GitHub Pages]
-  Pages --> Blender[Browser-native Blender frame]
-  VSIX[Repository VSIX] --> Tab[GitHub editor tab]
-  Tab --> Blender
-  Client[Official personal Copilot client] --> Chat[Editor Chat pane]
-  Prompt[User prompt] --> Chat
-  Chat -. Copy reviewed Python manually .-> Blender
-  Blender --> GPU[Your device WebGPU]
-  Blender --> Download[Project download link]
+  Prompt[User prompt] --> Copilot[Official personal Copilot]
+  Copilot --> Tools[VS Code extension tools]
+  Tools --> Frame[Authenticated browser frame messages]
+  Frame --> Queue[Browser virtual filesystem queue]
+  Queue --> Python[Blender Python timer and bpy]
+  Python --> Scene[Actual browser Blender scene]
+  Scene --> Image[Canvas PNG and scene results]
+  Image --> Copilot
+  Python <--> Files[Browser .blend project storage]
 ```
 
-There is no automatic scene-control arrow between Copilot and Blender yet.
-The earlier desktop MCP bridge targets a different runtime and must not be
-presented as controlling this browser instance.
+`extension.js` and `package.json` define Copilot's tools. `native/copilot-bridge.mjs`
+handles the frame connection, queue, and canvas image. `native/copilot_bridge.py`
+implements bpy operations. `native/bootstrap.js` starts them. The startup page
+and presentation remain `native/index.html` and `preview.css`. Run
+`python3 native/tools/prepare.py` after edits to update cache keys and checksums.
+
+Use repository Copilot instructions and prompt files to guide modeling style,
+units, naming, and verification. Instructions guide the model; actual access is
+controlled by the extension and the per-session **Connect Copilot** button.
+Scene data, chosen code results, and screenshots are sent to Copilot only through
+invoked tools after connection. Disconnect disables new calls. The app exposes
+no network listener and requires no external API key.
+
+## Checks
+
+From the repository root:
+
+- `node vscode-extension/test.cjs`
+- `node native/tests/bridge.test.mjs`
+- `node native/tests/isolation.test.cjs`
+- `python3 -m unittest discover -s native/tests -p 'test_*.py'`
+
+The source and GPL license ship in the VSIX. This is an experimental repository
+package, not a Marketplace release. Lightweight github.dev alone did not provide
+an installable official Copilot Chat extension in the earlier test.
+
+References: [official tool API](https://code.visualstudio.com/api/extension-guides/ai/tools),
+[webviews](https://code.visualstudio.com/api/extension-guides/webview), and
+[Copilot in Codespaces](https://docs.github.com/en/codespaces/reference/using-github-copilot-in-github-codespaces).

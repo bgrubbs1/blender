@@ -3,65 +3,75 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const crypto = require('node:crypto').webcrypto;
-let open, disposed, messageHandler, html, createCount = 0, revealCount = 0;
-const commands = [];
+let open, disposed, receive, html, createCount = 0, revealCount = 0;
+const tools = new Map(), commands = [], sent = [];
+class Part { constructor(value) { this.value = value; } }
+class Markdown { constructor() { this.value = ''; } appendText(text) { this.value += text; return this; } appendCodeblock(text) { this.code = text; return this; } }
 const vscode = {
   ViewColumn: { One: 1 },
+  LanguageModelTextPart: Part, LanguageModelToolResult: Part,
+  LanguageModelDataPart: { image: (bytes, mime) => ({ bytes, mime }) }, MarkdownString: Markdown,
+  lm: { registerTool: (name, tool) => { tools.set(name, tool); return {}; } },
   commands: {
     registerCommand: (_id, callback) => { open = callback; return {}; },
-    executeCommand: async id => commands.push(id),
+    executeCommand: async (...args) => commands.push(args),
   },
   window: {
     createWebviewPanel: (_type, _title, _column, options) => {
-      assert.equal(options.enableScripts, true);
-      assert.equal(options.localResourceRoots.length, 0);
-      createCount++;
-      return {
-        reveal: () => revealCount++,
-        onDidDispose: callback => { disposed = callback; },
-        dispose: () => disposed(),
-        webview: {
-          set html(value) { html = value; },
-          onDidReceiveMessage: handler => { messageHandler = handler; return {}; },
-        },
-      };
+      assert.equal(options.enableScripts, true); assert.equal(options.localResourceRoots.length, 0); createCount++;
+      return { reveal: () => revealCount++, onDidDispose: callback => { disposed = callback; }, dispose: () => disposed(),
+        webview: { set html(value) { html = value; }, postMessage: async message => { sent.push(message); return true; },
+          onDidReceiveMessage: handler => { receive = handler; return {}; } } };
     },
     showErrorMessage: value => { throw new Error(value); },
   },
 };
 const extension = { exports: {} };
 vm.runInNewContext(fs.readFileSync(`${__dirname}/extension.js`, 'utf8'), {
-  require: name => { assert.equal(name, 'vscode'); return vscode; },
-  exports: extension.exports, crypto,
+  require: name => { assert.equal(name, 'vscode'); return vscode; }, exports: extension.exports,
+  crypto, setTimeout, clearTimeout, atob,
 });
 extension.exports.activate({ subscriptions: [] });
-open(); open();
-assert.equal(createCount, 1); assert.equal(revealCount, 1);
+open(); open(); assert.equal(createCount, 1); assert.equal(revealCount, 1);
+assert.equal(tools.size, 6);
 const script = html.match(/<script nonce="[^"]+">([\s\S]*?)<\/script>/)[1];
-for (const isolated of [false, true]) {
-  const source = {};
-  const elements = { blender: { contentWindow: source }, status: {}, copilot: {} };
-  let receive;
-  vm.runInNewContext(script, {
-    document: { getElementById: id => elements[id] },
-    window: { addEventListener: (type, handler) => { assert.equal(type, 'message'); receive = handler; } },
-    crossOriginIsolated: isolated,
-    SharedArrayBuffer: isolated ? SharedArrayBuffer : undefined,
-    acquireVsCodeApi: () => ({ postMessage: () => {} }),
-  });
-  assert.equal(elements.blender.src, 'https://bgrubbs1.github.io/blender/native/?editor=0.1.4');
-  const event = { origin: 'https://bgrubbs1.github.io', source, data: { type: 'blender-browser-status', state: 'ready' } };
-  receive({ ...event, origin: 'https://other.test' });
-  receive({ ...event, source: {} });
-  receive({ ...event, data: { type: 'blender-browser-status', state: '__proto__' } });
-  assert.equal(elements.status.textContent, undefined);
-  receive(event);
-  assert.equal(elements.status.textContent, 'Blender ready');
-}
+const channel = script.match(/const channel = '([^']+)'/)[1];
+const forwarded = [], childMessages = [], source = { postMessage: (...args) => childMessages.push(args) };
+const elements = { blender: { contentWindow: source }, status: {}, copilot: {} };
+let windowReceive;
+vm.runInNewContext(script, {
+  document: { getElementById: id => elements[id] }, window: { addEventListener: (_type, handler) => { windowReceive = handler; } },
+  acquireVsCodeApi: () => ({ postMessage: message => forwarded.push(message) }),
+});
+assert.equal(elements.blender.src, 'https://bgrubbs1.github.io/blender/native/?editor=0.2.0');
+elements.blender.onload(); assert.equal(childMessages[0][1], 'https://bgrubbs1.github.io');
+const event = { origin: 'https://bgrubbs1.github.io', source, data: { type: 'blender-bridge-connection', channel, connected: true } };
+windowReceive({ ...event, origin: 'https://other.test' });
+windowReceive({ ...event, source: {} });
+windowReceive({ ...event, data: { ...event.data, channel: 'wrong' } });
+assert.equal(forwarded.length, 0);
+windowReceive(event); assert.equal(forwarded.length, 1);
+windowReceive({ data: { type: 'blender-call', channel, id: 'test' }, source: null });
+assert.equal(childMessages.length, 2);
 (async () => {
-  await messageHandler({ type: 'unexpected' }); assert.equal(commands.length, 0);
-  await messageHandler({ type: 'show-copilot' });
-  assert.deepEqual(commands, ['workbench.action.chat.open']);
-  disposed(); open(); assert.equal(createCount, 2);
-  console.log('PASS: independent frame launch, pinned-origin status, panel lifecycle and Chat routing');
+  const inspect = tools.get('browser_blender_inspect');
+  await assert.rejects(inspect.invoke({ input: {} }), /Connect Copilot/);
+  await receive({ type: 'blender-bridge-connection', channel: 'wrong', connected: true });
+  await assert.rejects(inspect.invoke({ input: {} }), /Connect Copilot/);
+  await receive(event.data);
+  const resultPromise = inspect.invoke({ input: {} });
+  const call = sent.at(-1); assert.equal(call.operation, 'inspect');
+  await receive({ type: 'blender-response', channel, id: call.id, ok: true, result: { objects: ['Cube'] } });
+  const result = await resultPromise; assert.equal(JSON.parse(result.value[0].value).objects[0], 'Cube');
+  const screenshotPromise = tools.get('browser_blender_view').invoke({ input: {} });
+  await receive({ type: 'blender-response', channel, id: sent.at(-1).id, ok: true, result: { image: 'iVBORw==' } });
+  const imageResult = await screenshotPromise; assert.equal(imageResult.value[0].mime, 'image/png');
+  assert.deepEqual([...imageResult.value[0].bytes], [137,80,78,71]);
+  const confirmation = tools.get('browser_blender_python').prepareInvocation({ input: { code: 'result=42' } });
+  assert.equal(confirmation.confirmationMessages.message.code, 'result=42');
+  const waiting = inspect.invoke({ input: {} }); disposed(); await assert.rejects(waiting, /closed/);
+  await receive({ type: 'show-copilot' }); assert(commands.some(args => args[0] === 'workbench.action.chat.open'));
+  open(); assert.equal(createCount, 2);
+  extension.exports.deactivate();
+  console.log('PASS: six official tools, origin/channel checks, request/results, images, confirmation, disconnect and Chat');
 })().catch(error => { console.error(error); process.exitCode = 1; });
