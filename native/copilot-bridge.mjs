@@ -7,6 +7,7 @@ const QUEUE = '/tmp/copilot-browser';
 export function installBrowserBridge(win, doc) {
   const gpuCapture = installGpuCapture(win, doc.getElementById('canvas'));
   const button = doc.getElementById('connect-copilot');
+  const exportButton = doc.getElementById('export-png');
   const status = doc.getElementById('file-status');
   let module, peer, readyTimer, ready = false, connected = false, halted = false, queued = 0;
   let serial = Promise.resolve();
@@ -75,6 +76,9 @@ export function installBrowserBridge(win, doc) {
     if (message?.type === 'blender-bridge-hello' && typeof message.channel === 'string' && /^[a-f0-9-]{36}$/.test(message.channel)) {
       if (peer && (peer.channel !== message.channel || peer.origin !== event.origin)) return;
       peer = { channel: message.channel, origin: event.origin };
+      button.hidden = false;
+      const setup = doc.getElementById('copilot-setup');
+      if (setup) setup.hidden = true;
       button.disabled = !ready || halted;
       if (ready && !connected) status.textContent = 'Choose Connect Copilot to enable scene tools.';
       connection();
@@ -115,10 +119,26 @@ export function installBrowserBridge(win, doc) {
   // A module with top-level await may finish after iframe.onload. Ask for
   // the pinned handshake once listening, and again when Python is ready.
   if (win.parent !== win) win.parent.postMessage({ type: 'blender-bridge-ready' }, '*');
-  return { stop() {
+  return { exportPng() {
+    if (!ready || halted) return Promise.reject(new Error('Wait for Blender to finish starting.'));
+    if (queued >= 8) return Promise.reject(new Error('Blender is busy. Wait for its current operation.'));
+    queued++;
+    const job = serial.then(async () => {
+      try {
+        const result = await rpc(crypto.randomUUID(), 'export_png', {});
+        const bytes = module.FS.readFile(result.path);
+        if (bytes.length > 100 * 1024 * 1024) throw new Error('PNG exceeds the 100 MB browser download limit. Reduce image size.');
+        module.FS.unlink(result.path);
+        return { bytes, name: result.name };
+      } finally { queued--; }
+    });
+    serial = job.catch(() => {});
+    return job;
+  }, stop() {
     halted = true; ready = false; connected = false;
     clearInterval(readyTimer);
     button.disabled = true; button.textContent = 'Connect Copilot';
+    if (exportButton) exportButton.disabled = true;
     connection();
   }, start(runtime) {
     if (halted) return;
@@ -128,7 +148,9 @@ export function installBrowserBridge(win, doc) {
       try {
         const marker = JSON.parse(module.FS.readFile(`${QUEUE}/ready.json`, { encoding: 'utf8' }));
         if (marker.ready) {
-          clearInterval(timer); ready = true; button.disabled = !peer; connection();
+          clearInterval(timer); ready = true; button.disabled = !peer;
+          if (exportButton) exportButton.disabled = false;
+          connection();
           if (win.parent !== win) win.parent.postMessage({ type: 'blender-bridge-ready' }, '*');
         }
       } catch { /* Python creates the marker after startup. */ }

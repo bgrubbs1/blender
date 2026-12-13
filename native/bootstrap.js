@@ -1,8 +1,13 @@
-import { installBrowserBridge } from './copilot-bridge.mjs?v=cedc05d4d0245d0c';
+import { installBrowserBridge } from './copilot-bridge.mjs?v=5eb99c2a57564707';
 import { checkRuntimeSupport, installStartupMonitor, withMemoryDeadline } from './startup.mjs?v=40c995d1a747a7b3';
 // Usage: serve this directory over HTTPS, or http://localhost for development.
 // The worker provides the strict isolation required by WASM threads on Pages.
 const status = document.getElementById('splash-status');
+// Reserve the toolbar's real wrapped height, including mobile safe-area space.
+new ResizeObserver(entries => {
+  document.body.style.setProperty('--toolbar-height', `${Math.ceil(entries[0].target.getBoundingClientRect().height)}px`);
+  window.dispatchEvent(new Event('resize'));
+}).observe(document.querySelector('.credit-badge'));
 const bridge = installBrowserBridge(window, document);
 const retryKey = 'blender-native-isolation-reload-v2';
 // Only fixed readiness states cross the frame boundary; never project data.
@@ -60,7 +65,7 @@ try {
     sessionStorage.removeItem(retryKey);
     reportState('isolated');
     await checkRuntimeSupport(window);
-    const pythonResponse = await fetch('./copilot_bridge.py?v=65fed1b5e49dbbe5', { cache: 'no-cache' });
+    const pythonResponse = await fetch('./copilot_bridge.py?v=a20cf009dec0ce2a', { cache: 'no-cache' });
     if (!pythonResponse.ok) throw new Error('Could not load the browser Copilot bridge. Refresh to retry.');
     const pythonBridge = new Uint8Array(await pythonResponse.arrayBuffer());
     window.__BARGS = ['--disable-autoexec', '--python', '/copilot_bridge.py'];
@@ -68,7 +73,7 @@ try {
     // used by this build. Select Blender's 4.3 parser profile; actual WebGPU
     // feature/limit queries and validation remain enabled in the driver.
     window.__CAPENV = { MESA_GL_VERSION_OVERRIDE: '4.3', MESA_GLSL_VERSION_OVERRIDE: '430' };
-    await import('./assets/index-H44TIe2s.js');
+    await import('./assets/index-H44TIe2s.js?v=21499c7bacbfe10c');
     // Use the port's download save path on every browser. This keeps Save
     // usable without granting a web page persistent access to a local folder.
     // The upstream click handler creates Module before this listener runs.
@@ -87,6 +92,28 @@ try {
     const fileStatus = document.getElementById('file-status');
     const download = document.getElementById('download-blend');
     let downloadUrl;
+    let pngUrl;
+    const exportButton = document.getElementById('export-png');
+    exportButton.addEventListener('click', async () => {
+      exportButton.disabled = true;
+      fileStatus.textContent = 'Preparing PNG…';
+      try {
+        const result = await bridge.exportPng();
+        const nextUrl = URL.createObjectURL(new Blob([result.bytes], { type: 'image/png' }));
+        if (pngUrl) URL.revokeObjectURL(pngUrl);
+        pngUrl = nextUrl;
+        const link = document.getElementById('download-png');
+        link.href = pngUrl;
+        link.download = result.name;
+        link.hidden = false;
+        fileStatus.textContent = 'PNG ready. Use Download PNG if the automatic download was blocked.';
+        link.click();
+      } catch (error) {
+        fileStatus.textContent = `PNG export failed: ${error.message}`;
+      } finally {
+        exportButton.disabled = !document.getElementById('canvas').classList.contains('ready');
+      }
+    });
     // Keep a real link after the native save hook. Embedded browsers may
     // suppress its automatic click; a later user click can still get the file.
     window.__blenderSaveDownload = path => {

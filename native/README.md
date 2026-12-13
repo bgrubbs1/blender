@@ -49,6 +49,15 @@ evicted; keep downloaded project backups. This is an alpha port, not a promise
 of desktop feature parity. Large scenes, rendering, add-ons, file access,
 animation, and import/export need separate compatibility testing.
 
+For rendered images, choose **Export PNG** in the browser toolbar. It downloads
+the image displayed in an Image Editor, or the latest Render Result when no
+image is displayed. A **Download PNG** link remains available for a manual click
+if the browser blocks the automatic download. Safari may ask permission to
+download. PNG export uses 8-bit RGBA and restores the scene's output settings.
+Blender's native Image → Save As still writes to its internal browser filesystem;
+use **Export PNG** to get a local copy. The toolbar reserves its own space below
+the canvas, including when controls wrap onto additional rows.
+
 To bring a saved project back, choose **Open .blend** in the small bottom bar,
 select a local project, then select that project in Blender's file browser.
 The file is copied into browser storage and is not uploaded to a server.
@@ -59,6 +68,9 @@ The official personal Copilot client can then inspect the scene, receive an
 actual GPU-frame image, run approved bpy Python, and save or reopen named browser
 projects. **Disconnect Copilot** disables new calls. The earlier desktop MCP
 bridge targets a different runtime.
+The standalone page shows **Copilot setup**; the connection button appears only
+inside the official editor's Blender tab. Signing into GitHub Pages does not
+provide a Copilot client or connect an unrelated Blender tab.
 
 Named tool saves live in `/opfs/home/projects/`. Native Save also keeps a
 separate timestamped project copy there. **Saved projects** opens this directory
