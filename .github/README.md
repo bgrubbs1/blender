@@ -2,7 +2,7 @@
 
 # Blender in the browser
 
-> **Browser-editor integration status:** Real browser-native Blender now loads inside the [repository editor extension](https://github.com/bgrubbs1/blender/tree/codex/browser-editor/vscode-extension), beside official personal Copilot in the existing Codespaces web client. Object movement and Python execution passed. Automatic Copilot scene control is not implemented; embedded download receipt and reimport remain unverified. No desktop Blender or VS Code installation was required.
+> **Browser-editor integration status:** Official personal Copilot now reads and controls the actual browser-native Blender scene, receives its GPU-frame image, and saves/reopens browser projects. The [0.2.2 setup and test record](https://github.com/bgrubbs1/blender/tree/codex/browser-editor/vscode-extension) include a successful save/reopen after a full browser reload. No desktop Blender or VS Code installation is required; the existing personal Codespace hosts the editor and official Copilot extension.
 
 An experimental Blender 5.3.0 Alpha WebAssembly port, running on your device
 with WebGPU. GitHub Pages serves the application files; the browser executes
@@ -26,14 +26,17 @@ installation is needed for this preview. Mobile support is unverified.
 
 ```mermaid
 flowchart LR
-  GH[GitHub Pages: static files] --> L[Browser loader]
-  L --> B[Blender: WebAssembly and Python]
-  Input[Mouse and keyboard] --> B
-  B --> GPU[Device GPU through WebGPU]
-  GPU --> UI[Blender canvas]
-  B <--> Storage[Browser project storage]
-  B --> Save[Download .blend]
-  Open[Choose local .blend] --> Storage
+  Repo[GitHub repository] --> Pages[GitHub Pages files]
+  Pages --> Blender[Browser-native Blender]
+  Copilot[Official personal Copilot] --> Tools[Repository VS Code tools]
+  Tools <--> Bridge[Per-session browser bridge]
+  Bridge <--> Python[Blender Python and bpy]
+  Python <--> Blender
+  Blender --> GPU[Your device WebGPU]
+  GPU --> Image[Actual frame PNG]
+  Image --> Bridge
+  Python <--> Storage[Browser project storage]
+  Blender --> Backup[Download .blend backup]
 ```
 
 ## Verified and experimental
@@ -42,16 +45,26 @@ On December 12, 2026, the browser-native build loaded with an Apple Metal
 WebGPU adapter. Normal object movement, Python execution, location keyframes,
 internal save/reopen, and a downloaded project round trip were tested. The
 GitHub Pages deployment also loaded and accepted normal editing commands.
+Official personal Copilot subsequently created and edited a test sphere, saved
+a 119,757-byte project, changed X=2 to X=9, and reopened the saved X=2 state with
+an identical SHA-256. The file survived a full browser/editor reload. Copilot
+also received a nonblank GPU-frame image and described the visible interface.
+External embedded download delivery and local-file reimport remain unverified
+by the test browser; browser project-store save/reopen is verified.
 
 This is an alpha port. Full desktop parity, complex rendering, large scenes,
 all add-ons, mobile clients, and every import/export format are not established.
-**Copilot is not connected to the WebAssembly runtime.**
+**Copilot connects through the repository's browser editor extension.** Launch Blender there, choose **Connect Copilot**, and use the official client's normal tool approvals. The standalone preview remains usable without Copilot.
 
 ## Adjust the website
 
 The web files are in [`native/` on `codex/browser-editor`](https://github.com/bgrubbs1/blender/tree/codex/browser-editor/native):
 `index.html` and `preview.css` control presentation; `bootstrap.js` controls
-startup and project file handling. The scoped service worker enables strict
+startup and project file handling. `copilot-bridge.mjs`, `copilot_bridge.py`,
+and `gpu-capture.mjs` implement the connection, bpy tools, and viewport image.
+[Copilot rules](https://github.com/bgrubbs1/blender/blob/codex/browser-editor/.github/copilot-instructions.md)
+provide modeling and verification guidance; the extension and per-session
+connection enforce access. The scoped service worker enables strict
 memory isolation needed by WebAssembly threads on Pages. Upstream engine files,
 source revisions, licenses, and checksums are recorded beside them.
 
