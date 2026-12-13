@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "creative-blender": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["${workspaceFolder}/../tools/site_mcp/blender_local_server.py"]
+    }
+  }
+}

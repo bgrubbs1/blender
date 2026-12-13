@@ -7,6 +7,10 @@ See 'release/text/readme.html' for the end user read-me.
 Blender
 =======
 
+![VS Code, Copilot and local Blender architecture](customize/images/copilot-blender-local.png)
+
+**Optional local Copilot integration:** [setup and verification](local-vscode/README.md) · [customize this app](customize/README.md). Native Blender/MCP editing, saving, reopen and preview checks passed on Windows. The new local Copilot Chat check awaits personal sign-in. This local execution path uses the native Blender window; browser hosting is separate.
+
 Blender is the free and open source 3D creation suite.
 It supports the entirety of the 3D pipeline—modeling, rigging, animation, simulation, rendering, compositing,
 motion tracking and video editing.
