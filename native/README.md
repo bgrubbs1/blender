@@ -27,11 +27,15 @@ this preview's URL scope. It does not relax browser security protections.
 
 ## Saving and limits
 
-Use Blender's save command. Where direct folder access is unavailable, the
-upstream port downloads a `.blend` file. Browser storage can be cleared or
+Use Blender's save command to download a `.blend` file. This deployment selects
+the upstream port's download path on all browsers. Browser storage can be cleared or
 evicted; keep downloaded project backups. This is an alpha port, not a promise
 of desktop feature parity. Large scenes, rendering, add-ons, file access,
 animation, and import/export need separate compatibility testing.
+
+To bring a saved project back, choose **Open .blend** in the small bottom bar,
+select a local project, then select that project in Blender's file browser.
+The file is copied into browser storage and is not uploaded to a server.
 
 Copilot is **not connected to this browser runtime**. The native MCP bridge in
 the other variants does not automatically control this WebAssembly build.
@@ -64,6 +68,8 @@ served from a plain Python HTTP server without special response headers:
 - Python console created location keyframes at frames 1 and 24.
 - Saving and reopening `/opfs/home/browser-native-test.blend` restored the scene;
   frame 1 evaluated to X = 2.0 and frame 24 to X = 4.0.
+- The normal File → Save command downloaded a 98,465-byte `.blend` project.
+- **Open .blend** brought that downloaded project back through Blender's file
+  browser and restored its original scene after a deliberate position change.
 
-Those checks cover the internal browser filesystem. Downloading/reimporting a
-project, phone support, complex rendering, and Copilot control remain unverified.
+Phone support, complex rendering, and Copilot control remain unverified.

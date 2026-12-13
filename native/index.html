@@ -133,6 +133,9 @@
     <!-- Credit badge: a sibling of #splash (NOT a child) so it keeps floating
          over the running Blender canvas after the splash is hidden. -->
     <div class="credit-badge">
+      <button id="open-blend" type="button" disabled>Open .blend</button>
+      <input id="blend-upload" type="file" accept=".blend" hidden />
+      <span id="file-status" role="status"></span>
       <a href="./README.md" target="_blank" rel="noreferrer">Preview notes</a><span class="credit-sep">|</span><span>Port by</span>
       <a href="https://developer.puter.com" target="_blank" rel="noreferrer">Puter</a>
       <span class="credit-sep" aria-hidden="true">|</span>
