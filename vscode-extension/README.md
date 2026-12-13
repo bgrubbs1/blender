@@ -1,26 +1,9 @@
-# Blender inside the repository editor — blocked integration prototype
+# Blender inside the repository editor — experimental integration
 
-**The requested browser-native Blender plus official Copilot workspace has not
-passed testing.** This extension installs and creates an editor tab. The tested
-host does not provide the isolated memory required by the Blender WebAssembly
-runtime inside that tab. Version 0.1.2 detects this before loading the app.
-
-## Live checks on December 12, 2026
-
-| Check | Result |
-| --- | --- |
-| Repository opens in the lightweight GitHub editor | Passed |
-| Official Copilot Chat in lightweight github.dev / vscode.dev | Blocked: Marketplace disables installation for the Web platform |
-| Official personal Copilot in the existing Codespaces web client | Passed: returned BROWSER_COPILOT_READY |
-| VSIX installs in the existing Codespace | Passed |
-| Blender extension tab beside Copilot | Tab opens |
-| Threaded browser-native Blender inside that tab | Failed: editor webview reports isolated memory unavailable |
-| Documented vscode-coi=on host option | Webviews refused to load in the tested workspace |
-| Current source's vscode-coi=3 host option | Webview loads, but isolated memory remains unavailable |
-
-The live test did not install desktop software on the visitor's PC. The
-Codespaces client uses a GitHub-hosted extension runtime. The standalone browser
-app remains separate, with its tests in [native/README.md](../native/README.md).
+Version 0.1.3 lets the Blender frame supply its own Document-Isolation-Policy.
+The editor parent does not need shared memory. A cross-origin embedded probe
+passed a shared WebAssembly memory worker roundtrip in the test browser.
+Live Blender/editor testing is in progress; see `validation.json` for results.
 
 ## Package and source
 
@@ -30,7 +13,7 @@ license and is built with Microsoft's official `@vscode/vsce` packager. This is
 an experimental prototype, not a Marketplace release.
 
 Inside a GitHub Codespace, download this repository's versioned VSIX and run
-`code --install-extension /tmp/blender-browser-editor-0.1.2.vsix`, then run
+`code --install-extension /tmp/blender-browser-editor-0.1.3.vsix`, then run
 **Blender: Open Browser Editor** from the Command Palette. **Show Copilot** opens
 the actual editor Chat view. It does not replace the official client or prove
 that an AI model is connected.
@@ -40,14 +23,19 @@ in both tested clients. The verified installation route was a packaged VSIX
 inside the existing Codespace. One-click installation in the lightweight GitHub
 editor is not established.
 
-## Remaining requirement
+## Compatibility and AI control
 
-The embedding host and every ancestor frame must provide cross-origin isolation
-for SharedArrayBuffer. A repository file cannot set the response headers of
-github.dev, vscode.dev, or the editor's webview origin. A functioning combination
-needs verified host support or a separately engineered Blender runtime that
-does not require shared memory. Neither is established by this prototype.
-Copilot control of the WebAssembly scene is not implemented.
+Use a current desktop Chromium browser with WebGPU and Document-Isolation-Policy
+(Chromium 137 or later). The scoped service worker supplies strict isolation;
+no host security flags or certificate exceptions are needed.
+
+Official personal Copilot was tested in an existing Codespaces web client.
+Lightweight github.dev / vscode.dev did not offer an installable official
+Copilot Chat extension in that test. A Codespace is still a hosted editor
+extension runtime; Blender itself executes in your browser, not on its desktop.
+
+Copilot control of the WebAssembly scene is not implemented. Opening Chat beside
+Blender alone does not give Copilot access to the scene, canvas, or Python console.
 
 ## Checks
 

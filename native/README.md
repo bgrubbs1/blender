@@ -12,7 +12,7 @@ Blender opens in its native **Scripting** workspace: the 3D view and Python
 console are on the left, the text editor is in the center, and the scene and
 properties panels are on the right. Switch workspaces using Blender's normal
 tabs. This startup layout was visually checked in the browser on December 12,
-2026; it does not resolve the separate editor-host isolation limitation.
+2026.
 
 ## Files you can adjust
 
@@ -33,7 +33,9 @@ checksums so browser caches cannot combine old startup code with the new page.
 Local check, with Python 3: `python3 -m http.server 8187 --bind 127.0.0.1`
 from the site root, then visit `http://localhost:8187/native/`.
 No special server headers are needed: the worker adds strict COOP/COEP inside
-this preview's URL scope. It does not relax browser security protections.
+this preview's URL scope. Document-Isolation-Policy also lets a supporting
+browser isolate the app inside a non-isolated editor frame. No browser security
+protections are disabled. Chromium 137 or later supports this policy.
 
 ## Saving and limits
 
@@ -67,6 +69,12 @@ The port's GPL license is included as `COPYING`; Blender and bundled components
 retain their upstream licenses and notices. Changes here remove external fonts
 and analytics, retain upstream attribution, and add scoped Pages isolation.
 No Blender Foundation endorsement is implied.
+
+The embedded isolation approach was informed by the public
+[WordPress Playground service worker](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/remote/service-worker.ts)
+and Chrome's [Document Isolation Policy documentation](https://developer.chrome.com/blog/document-isolation-policy).
+This deployment uses strict `isolate-and-require-corp` with self-hosted resources;
+it does not copy Playground's runtime or credentialless request behavior.
 
 ## Verification on December 12, 2026
 

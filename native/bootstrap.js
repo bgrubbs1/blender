@@ -1,13 +1,34 @@
 // Usage: serve this directory over HTTPS, or http://localhost for development.
 // The worker provides the strict isolation required by WASM threads on Pages.
 const status = document.getElementById('splash-status');
+const retryKey = 'blender-native-isolation-reload-v2';
+// Only fixed readiness states cross the frame boundary; never project data.
+const reportState = state => {
+  if (window.parent !== window) window.parent.postMessage({ type: 'blender-browser-status', state }, '*');
+};
 try {
   if (!window.crossOriginIsolated) {
     if (!window.isSecureContext || !('serviceWorker' in navigator)) {
       throw new Error('This browser needs HTTPS and service workers to run Blender.');
     }
     status.textContent = 'Preparing secure browser memory…';
-    await navigator.serviceWorker.register('./coi-serviceworker.js', { scope: './' });
+    const registration = await navigator.serviceWorker.register('./coi-serviceworker.js', { scope: './', updateViaCache: 'none' });
+    const updating = registration.installing || registration.waiting;
+    if (updating && updating.state !== 'activated') {
+      await new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => reject(new Error('Browser memory update timed out. Refresh to retry.')), 15000);
+        const changed = () => {
+          if (updating.state === 'activated' || updating.state === 'redundant') {
+            clearTimeout(timeout);
+            updating.removeEventListener('statechange', changed);
+            if (updating.state === 'activated') resolve();
+            else reject(new Error('Browser memory update failed. Refresh to retry.'));
+          }
+        };
+        updating.addEventListener('statechange', changed);
+        changed();
+      });
+    }
     await navigator.serviceWorker.ready;
     if (!navigator.serviceWorker.controller) {
       await new Promise((resolve, reject) => {
@@ -23,14 +44,14 @@ try {
       });
     }
     // A controlled navigation is needed before SharedArrayBuffer is available.
-    const retryKey = 'blender-native-isolation-reload';
     if (sessionStorage.getItem(retryKey) === location.href) {
       throw new Error('Your browser blocked isolated memory. Use an updated desktop browser with WebGPU.');
     }
     sessionStorage.setItem(retryKey, location.href);
     location.reload();
   } else {
-    sessionStorage.removeItem('blender-native-isolation-reload');
+    sessionStorage.removeItem(retryKey);
+    reportState('isolated');
     if (!navigator.gpu) throw new Error('WebGPU is unavailable. Use an updated browser with hardware acceleration.');
     // Match Blender's native Scripting workspace: viewport, console, text
     // editor and properties. This changes the startup layout, not the scene.
@@ -47,6 +68,7 @@ try {
         initialize?.();
         module.ccall('blender_web_set_has_fsaccess', null, ['number'], [0]);
         document.getElementById('open-blend').disabled = false;
+        reportState('ready');
       };
     }, { once: true });
     const fileInput = document.getElementById('blend-upload');
@@ -76,6 +98,7 @@ try {
     });
   }
 } catch (error) {
+  reportState('error');
   status.textContent = error.message;
   document.getElementById('progress-phase').textContent = 'Unable to start';
   console.error(error);

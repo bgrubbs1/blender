@@ -30,6 +30,7 @@ async function request(url) {
   assert.equal(await request('https://example.test/blender/native-other/'), undefined);
   assert.equal(requests, 0);
   const response = await request('https://example.test/blender/native/blender.wasm.zst');
+  assert.equal(response.headers.get('Document-Isolation-Policy'), 'isolate-and-require-corp');
   assert.equal(response.headers.get('Cross-Origin-Opener-Policy'), 'same-origin');
   assert.equal(response.headers.get('Cross-Origin-Embedder-Policy'), 'require-corp');
   assert.equal(response.headers.get('Cross-Origin-Resource-Policy'), 'same-origin');

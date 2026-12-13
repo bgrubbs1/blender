@@ -1,6 +1,6 @@
 {
   "date": "2026-12-12",
-  "status": "blocked",
+  "status": "testing_document_isolation_policy",
   "desktop_install_required_for_tests": false,
   "lightweight_github_editor": {
     "repository_open": "passed",
@@ -12,18 +12,20 @@
     "open_blender_editor_tab": "passed",
     "show_copilot_opens_side_pane": "passed",
     "isolated_browser_memory": "unavailable",
-    "threaded_blender_startup": "blocked",
+    "threaded_blender_startup": "0.1.2 blocked; 0.1.3 live retest pending",
     "compatibility_error_display": "passed"
-  },
-  "host_modes": {
-    "default": "webview works; isolated memory unavailable",
-    "vscode-coi=on": "webviews refused to load",
-    "vscode-coi=3": "webview works; isolated memory unavailable"
   },
   "local_checks": {
     "syntax": "passed",
-    "capability_gate_lifecycle_and_chat_routing": "passed"
+    "independent_frame_launch_origin_validation_lifecycle_and_chat_routing": "passed",
+    "nonisolated_parent_shared_wasm_memory_roundtrip": "42 / 42",
+    "blender_scripting_inside_cross_origin_sandboxed_frame": "passed"
   },
   "wasm_scene_control_from_copilot": "not implemented",
-  "full_combined_workflow": "not working"
+  "full_combined_workflow": "not working",
+  "historical_editor_host_checks": {
+    "default": "webview works; isolated memory unavailable",
+    "vscode-coi=on": "webviews refused to load",
+    "vscode-coi=3": "webview works; isolated memory unavailable"
+  }
 }

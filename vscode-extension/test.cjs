@@ -39,21 +39,29 @@ open(); open();
 assert.equal(createCount, 1); assert.equal(revealCount, 1);
 const script = html.match(/<script nonce="[^"]+">([\s\S]*?)<\/script>/)[1];
 for (const isolated of [false, true]) {
-  const elements = { blender: {}, blocked: { hidden: true }, status: {}, copilot: {} };
+  const source = {};
+  const elements = { blender: { contentWindow: source }, status: {}, copilot: {} };
+  let receive;
   vm.runInNewContext(script, {
     document: { getElementById: id => elements[id] },
+    window: { addEventListener: (type, handler) => { assert.equal(type, 'message'); receive = handler; } },
     crossOriginIsolated: isolated,
     SharedArrayBuffer: isolated ? SharedArrayBuffer : undefined,
     acquireVsCodeApi: () => ({ postMessage: () => {} }),
   });
-  assert.equal(elements.status.textContent, `Editor isolated memory: ${isolated ? 'available' : 'unavailable'}`);
-  assert.equal(Boolean(elements.blender.src), isolated);
-  assert.equal(elements.blocked.hidden, isolated);
+  assert.equal(elements.blender.src, 'https://bgrubbs1.github.io/blender/native/');
+  const event = { origin: 'https://bgrubbs1.github.io', source, data: { type: 'blender-browser-status', state: 'ready' } };
+  receive({ ...event, origin: 'https://other.test' });
+  receive({ ...event, source: {} });
+  receive({ ...event, data: { type: 'blender-browser-status', state: '__proto__' } });
+  assert.equal(elements.status.textContent, undefined);
+  receive(event);
+  assert.equal(elements.status.textContent, 'Blender ready');
 }
 (async () => {
   await messageHandler({ type: 'unexpected' }); assert.equal(commands.length, 0);
   await messageHandler({ type: 'show-copilot' });
   assert.deepEqual(commands, ['workbench.action.chat.open']);
   disposed(); open(); assert.equal(createCount, 2);
-  console.log('PASS: capability gate prevents unsupported launch; panel lifecycle and Chat routing');
+  console.log('PASS: independent frame launch, pinned-origin status, panel lifecycle and Chat routing');
 })().catch(error => { console.error(error); process.exitCode = 1; });

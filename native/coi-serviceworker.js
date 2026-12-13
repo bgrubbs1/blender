@@ -10,6 +10,9 @@ self.addEventListener('fetch', event => {
     const response = await fetch(request);
     if (response.type === 'opaque' || response.status === 0) return response;
     const headers = new Headers(response.headers);
+    // DIP isolates this document even inside a non-isolated editor webview.
+    // Keep COOP/COEP for top-level browsers without DIP support.
+    headers.set('Document-Isolation-Policy', 'isolate-and-require-corp');
     headers.set('Cross-Origin-Opener-Policy', 'same-origin');
     headers.set('Cross-Origin-Embedder-Policy', 'require-corp');
     headers.set('Cross-Origin-Resource-Policy', 'same-origin');
