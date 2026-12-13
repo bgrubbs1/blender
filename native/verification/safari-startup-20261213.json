@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-13",
+  "original_failure": {
+    "browser": "Desktop Safari 27.2, reproduced from the reported iPhone exit",
+    "reported_gl_version": "3.2",
+    "shader_error": "GLSL 4.30 is not supported",
+    "terminal_log": "Blender quit"
+  },
+  "compatibility": {
+    "MESA_GL_VERSION_OVERRIDE": "4.3",
+    "MESA_GLSL_VERSION_OVERRIDE": "430",
+    "wasm_binary_changed": false,
+    "webgpu_feature_queries_and_validation_disabled": false
+  },
+  "desktop_safari_local": {
+    "native_scripting_ui_rendered": true,
+    "python_console_edit": true,
+    "new_blend_saved": true,
+    "unsaved_cube_x": 9,
+    "reopened_cube_x": 2,
+    "project": "safari-compat-20261213-1310.blend",
+    "first_frame_control_gate": "passed: file controls disabled while starting and enabled after actual native interface"
+  },
+  "ios_simulator": {
+    "os": "27.0",
+    "webgpu_adapter_available": false,
+    "physical_phone_rendering_proven": false,
+    "updated_preflight_error_ui": "passed: visible no-WebGPU explanation and Reload Blender; project controls disabled"
+  },
+  "published_site_acceptance": "pending",
+  "physical_iphone_acceptance": "pending; paired device inspection requires owner enabling Web Inspector",
+  "checks": [
+    "required JSPI and shared-memory feature detection",
+    "real WebGPU adapter preflight",
+    "runtime initialization does not enable project controls",
+    "first rendered frame enables controls and starts bridge",
+    "observed native exit and GLSL failure logs show Reload Blender",
+    "abort, script error, rejected promise and bounded startup timeout show error",
+    "runtime stop disconnects and prevents further Copilot calls"
+  ],
+  "limitations": [
+    "Tested workflow does not establish desktop feature parity",
+    "Physical iPhone memory, GPU, touch input, save/reopen and sustained use still require device testing"
+  ],
+  "chromium_local": {
+    "real_native_interface_rendered": true,
+    "first_frame_file_controls": "passed",
+    "graphics_parser_profile": "OpenGL4.3/GLSL430"
+  }
+}
