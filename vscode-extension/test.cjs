@@ -14,6 +14,7 @@ const vscode = {
   lm: { registerTool: (name, tool) => { tools.set(name, tool); return {}; } },
   commands: {
     registerCommand: (_id, callback) => { open = callback; return {}; },
+    getCommands: async () => ['workbench.action.chat.openImageInCarousel'],
     executeCommand: async (...args) => commands.push(args),
   },
   window: {
@@ -37,13 +38,13 @@ assert.equal(tools.size, 6);
 const script = html.match(/<script nonce="[^"]+">([\s\S]*?)<\/script>/)[1];
 const channel = script.match(/const channel = '([^']+)'/)[1];
 const forwarded = [], childMessages = [], source = { postMessage: (...args) => childMessages.push(args) };
-const elements = { blender: { contentWindow: source }, status: {}, copilot: {} };
+const elements = { blender: { contentWindow: source }, status: {}, copilot: {}, standalone: {} };
 let windowReceive;
 vm.runInNewContext(script, {
   document: { getElementById: id => elements[id] }, window: { addEventListener: (_type, handler) => { windowReceive = handler; } },
   acquireVsCodeApi: () => ({ postMessage: message => forwarded.push(message) }),
 });
-assert.equal(elements.blender.src, 'https://bgrubbs1.github.io/blender/native/?editor=0.2.2');
+assert.equal(elements.blender.src, 'https://bgrubbs1.github.io/blender/native/?editor=0.2.3');
 elements.blender.onload(); assert.equal(childMessages[0][1], 'https://bgrubbs1.github.io');
 const event = { origin: 'https://bgrubbs1.github.io', source, data: { type: 'blender-bridge-connection', channel, connected: true } };
 windowReceive({ ...event, origin: 'https://other.test' });
@@ -51,6 +52,8 @@ windowReceive({ ...event, source: {} });
 windowReceive({ ...event, data: { ...event.data, channel: 'wrong' } });
 assert.equal(forwarded.length, 0);
 windowReceive(event); assert.equal(forwarded.length, 1);
+windowReceive({ ...event, data: { type: 'blender-export-png', channel, id: 'test' } });
+assert.equal(forwarded.at(-1).type, 'blender-export-png');
 windowReceive({ ...event, data: { type: 'blender-bridge-ready' } });
 assert.equal(childMessages.at(-1)[0].type, 'blender-bridge-hello');
 windowReceive({ data: { type: 'blender-call', channel, id: 'test' }, source: null });
@@ -61,6 +64,28 @@ assert.equal(childMessages.length, 3);
   await receive({ type: 'blender-bridge-connection', channel: 'wrong', connected: true });
   await assert.rejects(inspect.invoke({ input: {} }), /Connect Copilot/);
   await receive(event.data);
+  const pngData = 'iVBORw0KGgo=';
+  const exportMessage = { type: 'blender-export-png', channel, id: crypto.randomUUID(), name: 'Render_Result.png', image: pngData };
+  await receive({ ...exportMessage, channel: 'wrong' });
+  assert(!commands.some(args => args[0] === 'workbench.action.chat.openImageInCarousel'));
+  await receive(exportMessage);
+  const preview = commands.find(args => args[0] === 'workbench.action.chat.openImageInCarousel');
+  assert(preview, 'PNG export must open the host image preview outside the webview');
+  assert.equal(preview[1].name, 'Render_Result.png');
+  assert.equal(preview[1].mimeType, 'image/png');
+  assert.deepEqual([...preview[1].data], [137,80,78,71,13,10,26,10]);
+  assert.equal(sent.at(-1).type, 'blender-export-result');
+  assert.equal(sent.at(-1).ok, true);
+  const previewCount = commands.length;
+  await receive({ ...exportMessage, image: 'bm90IGEgcG5n' });
+  assert.equal(commands.length, previewCount, 'Invalid PNG must not reach host preview');
+  assert.equal(sent.at(-1).ok, false);
+  const getCommands = vscode.commands.getCommands;
+  vscode.commands.getCommands = async () => [];
+  await receive(exportMessage);
+  assert.equal(sent.at(-1).ok, false);
+  assert.match(sent.at(-1).error, /no Images Preview/);
+  vscode.commands.getCommands = getCommands;
   const resultPromise = inspect.invoke({ input: {} });
   const call = sent.at(-1); assert.equal(call.operation, 'inspect');
   await receive({ type: 'blender-response', channel, id: call.id, ok: true, result: { objects: ['Cube'] } });

@@ -2,7 +2,7 @@
   "name": "blender-browser-editor",
   "displayName": "Blender Browser Editor",
   "description": "Open browser-native Blender inside the repository editor.",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "publisher": "bgrubbs1",
   "license": "GPL-2.0-or-later",
   "engines": {
