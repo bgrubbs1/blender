@@ -1,5 +1,7 @@
 # blender browser studio with Copilot
 
+For the local desktop VS Code path, see [Local VS Code and Blender](local-vscode/README.md). Its native/MCP checks passed; the separate Chat check awaits personal sign-in. The browser environment below remains an optional prototype.
+
 This branch integrates the selected upstream MCP project in tools/upstream/blender/. UPSTREAM.json records its immutable source commit and license. Runtime dependencies are pinned with package hashes; the native browser image is pinned by OCI digest. Upstream source and license files are retained without modification.
 
 Open the existing GitHub Codespace, select this branch and rebuild its `.devcontainer/browser` configuration. Keep forwarded port 3000 Private. The normal app opens in its browser tab. VS Code's Copilot uses `creative-blender` from `.vscode/mcp.json`; run **MCP: List Servers**, start it, and use the tools it reports. Sign in to the official Copilot client with the account approved for these files. Its authentication stays on that host.

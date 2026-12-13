@@ -1,0 +1,8 @@
+.runtime/
+*.blend
+*.blend1
+*.png
+*.log
+!.vscode/
+.vscode/*
+!.vscode/mcp.json

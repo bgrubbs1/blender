@@ -1,0 +1,18 @@
+{
+  "checked_on": "2026-12-12",
+  "scope": "local native Blender and MCP; synthetic fixtures only",
+  "platform": "Windows 11",
+  "native_version": "5.1.1",
+  "python": "3.12",
+  "mcp": "1.27.0",
+  "local_tool_count": 5,
+  "native_mcp_edit_and_readback": "PASS",
+  "saved_blend_independent_reopen": "PASS",
+  "verified_x": 0.25,
+  "verified_cube_dimensions": [2, 2, 2],
+  "native_png_dimensions": [128, 128],
+  "mcp_preview_return": "PASS",
+  "copilot_chat_roundtrip": "PENDING_PERSONAL_SIGN_IN",
+  "browser_gui": "separate from this local native path",
+  "cloud_workspace_required": false
+}

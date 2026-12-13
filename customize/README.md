@@ -32,3 +32,7 @@ In VS Code, run **Chat: Open Customizations** and inspect Instructions or Skills
 The `web-app` branch keeps AI features disabled by default. The `web-copilot` branch enables the official Copilot client. These folders do not enable an AI provider, change approval settings or configure cloud memory. Native projects normally belong in `/workspace/.browser-projects/`; save and back them up separately from source-code commits.
 
 Copy only nonsensitive project context into a brief. Git-ignore is not encryption or an AI privacy boundary. Attaching ignored notes to chat can send their contents to the active AI service. Use normal tool approvals and verify the resulting native document or export.
+
+## Local VS Code path and graphic
+
+[Native VS Code setup and test scope](../local-vscode/README.md) · [Connection graphic](images/copilot-blender-local.png). The native/MCP path is tested; its local Copilot Chat check still requires personal sign-in.
