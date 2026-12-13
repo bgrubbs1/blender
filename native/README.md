@@ -20,6 +20,10 @@ A mouse and keyboard are recommended. Phone compatibility is not established.
 | `assets.tar.zst` | Python, Blender scripts, fonts, and startup resources |
 | `upstream-artifacts.json` | Download identity, source revisions, and checksums |
 
+After editing web files, run `python3 native/tools/prepare.py` from the site
+root before publishing. It versions startup script/style URLs and refreshes
+checksums so browser caches cannot combine old startup code with the new page.
+
 Local check, with Python 3: `python3 -m http.server 8187 --bind 127.0.0.1`
 from the site root, then visit `http://localhost:8187/native/`.
 No special server headers are needed: the worker adds strict COOP/COEP inside
