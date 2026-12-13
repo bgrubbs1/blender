@@ -1,6 +1,6 @@
 // Usage: run "Blender: Open Browser Editor" from the editor's Command Palette.
 const vscode = require('vscode');
-const APP_URL = 'https://bgrubbs1.github.io/blender/native/';
+const APP_URL = 'https://bgrubbs1.github.io/blender/native/?editor=0.1.4';
 let panel;
 
 function activate(context) {

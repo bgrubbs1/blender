@@ -1,6 +1,6 @@
 # Blender inside the repository editor — experimental integration
 
-Version 0.1.3 lets the Blender frame supply its own Document-Isolation-Policy.
+Version 0.1.4 lets the Blender frame supply its own Document-Isolation-Policy.
 The editor parent does not need shared memory. A cross-origin embedded probe
 passed a shared WebAssembly memory worker roundtrip in the test browser.
 Live Blender/editor testing is in progress; see `validation.json` for results.
@@ -13,7 +13,7 @@ license and is built with Microsoft's official `@vscode/vsce` packager. This is
 an experimental prototype, not a Marketplace release.
 
 Inside a GitHub Codespace, download this repository's versioned VSIX and run
-`code --install-extension /tmp/blender-browser-editor-0.1.3.vsix`, then run
+`code --install-extension /tmp/blender-browser-editor-0.1.4.vsix`, then run
 **Blender: Open Browser Editor** from the Command Palette. **Show Copilot** opens
 the actual editor Chat view. It does not replace the official client or prove
 that an AI model is connected.

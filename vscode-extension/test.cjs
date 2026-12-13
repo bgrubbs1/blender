@@ -49,7 +49,7 @@ for (const isolated of [false, true]) {
     SharedArrayBuffer: isolated ? SharedArrayBuffer : undefined,
     acquireVsCodeApi: () => ({ postMessage: () => {} }),
   });
-  assert.equal(elements.blender.src, 'https://bgrubbs1.github.io/blender/native/');
+  assert.equal(elements.blender.src, 'https://bgrubbs1.github.io/blender/native/?editor=0.1.4');
   const event = { origin: 'https://bgrubbs1.github.io', source, data: { type: 'blender-browser-status', state: 'ready' } };
   receive({ ...event, origin: 'https://other.test' });
   receive({ ...event, source: {} });

@@ -7,7 +7,7 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) return;
   if (request.cache === 'only-if-cached' && request.mode !== 'same-origin') return;
   event.respondWith((async () => {
-    const response = await fetch(request);
+    const response = await fetch(request, request.mode === 'navigate' ? { cache: 'no-cache' } : undefined);
     if (response.type === 'opaque' || response.status === 0) return response;
     const headers = new Headers(response.headers);
     // DIP isolates this document even inside a non-isolated editor webview.

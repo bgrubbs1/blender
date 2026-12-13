@@ -40,7 +40,8 @@ protections are disabled. Chromium 137 or later supports this policy.
 ## Saving and limits
 
 Use Blender's save command to download a `.blend` file. This deployment selects
-the upstream port's download path on all browsers. Browser storage can be cleared or
+the port's download path on all browsers and keeps a **Download .blend** link
+available after saving if the automatic download is suppressed. Browser storage can be cleared or
 evicted; keep downloaded project backups. This is an alpha port, not a promise
 of desktop feature parity. Large scenes, rendering, add-ons, file access,
 animation, and import/export need separate compatibility testing.

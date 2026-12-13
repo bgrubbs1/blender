@@ -8,7 +8,7 @@
   "files": {
     ".gitattributes": "2bf97dcf57edfad2fe762c657b4d0daab1fcc2579c21b1be693614414206e20a",
     "COPYING": "f2703dec1b0118070caabd3302e21738c00211b0cc3260dbeb1168d6eda726b7",
-    "README.md": "d14bf5ce65b4fcf428cb8f234c18c83f72085084c22a1fe723302e6907d7a272",
+    "README.md": "5c98c760f89d52fed577ced9bb890c90c3a3972481e4c9b65fd21693761b98e6",
     "assets/index-C7fpELON.css": "7702141499b313d1c4defe3f9db2ae62b6b62ae76443f5f718e8ccb8ba156fd2",
     "assets/index-H44TIe2s.js": "8c37a9d941376da9b774c344a81527f9f10a8c9d4ed359771c531378453daa12",
     "assets.tar.zst": "4c96b863e9b908de23fd4a319aaeefed677d2653069c36c0bf07f506720f1c18",
@@ -16,7 +16,7 @@
     "blender.js": "c63af087c8b6c3ccad71343b4f4f25d9d4dbfdc404c37c7041bfb204065a07e0",
     "blender.wasm.zst": "bc2ed3e8fbd5d20ea98f9f20eb3a1f773ef151ea5292f1fd64450826dfe07b1c",
     "bootstrap.js": "ebeb2c455d1cce3eb674f44afa90456d437c3dc1ab8f9d2da3cf4ebdc72b7bc2",
-    "coi-serviceworker.js": "becb306c0903ed83bb97d7ff831a9e02c4023b5377e571e9c38b3e6c3eba0b1b",
+    "coi-serviceworker.js": "8b551272e8afc7d9bbaec0d8b858602c3798970212428804b4ef6b2dcc86078c",
     "favicon.svg": "bcf691dcf21e0c100949876979765f2eede19bee8bdb1895750a35f5362ad450",
     "index.html": "36fe540dda58a483e97ee3ccd184b6fea3d975702074420a6869544840ce3519",
     "manifest.json": "a91eda33b69ee4da7c93aae739874d8096ea4f413a1e966051d6ae81402040d8",
