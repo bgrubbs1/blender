@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-13",
+  "client": "Official personal Copilot in VS Code browser editor",
+  "runtime": "Blender 5.3.0 Alpha WebAssembly/WebGPU",
+  "fixture": "Public_Photo_Duck_Preview",
+  "geometry": "Reduced from the Hunyuan3D public-photo mesh; full-resolution GLB tested separately",
+  "vertices": 245,
+  "faces": 521,
+  "control": {
+    "created_in_browser": true,
+    "actual_viewport_received_by_copilot": true,
+    "existing_objects_preserved": [
+      "Cube",
+      "Camera",
+      "Light"
+    ]
+  },
+  "roundtrip": {
+    "name": "photo-duck-roundtrip-20261213-0945.blend",
+    "bytes": 114155,
+    "save_sha256": "9c8a1512d98764e7b9d82c03759190bc65ea1dccde0cf779449f3b4a7138958c",
+    "saved_x": 3,
+    "changed_x": 8,
+    "restored_x": 3,
+    "restored_vertices": 245,
+    "saved_and_reopened": true
+  },
+  "training_performed": false,
+  "limitations": [
+    "A reduced control fixture was sent to browser Blender.",
+    "The full GLB was saved and reopened with trimesh outside the webpage.",
+    "The GPU model ran on owned local hardware, outside the webpage.",
+    "Direct GLB import in browser Blender is not verified."
+  ]
+}
