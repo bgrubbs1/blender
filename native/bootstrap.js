@@ -1,4 +1,4 @@
-import { installBrowserBridge } from './copilot-bridge.mjs?v=5eb99c2a57564707';
+import { installBrowserBridge } from './copilot-bridge.mjs?v=ea2ebc997224002f';
 import { checkRuntimeSupport, installStartupMonitor, withMemoryDeadline } from './startup.mjs?v=40c995d1a747a7b3';
 // Usage: serve this directory over HTTPS, or http://localhost for development.
 // The worker provides the strict isolation required by WASM threads on Pages.
@@ -57,7 +57,9 @@ try {
     }
     // A controlled navigation is needed before SharedArrayBuffer is available.
     if (sessionStorage.getItem(retryKey) === location.href) {
-      throw new Error('Your browser blocked isolated memory. Use an updated desktop browser with WebGPU.');
+      throw new Error(window.parent !== window
+        ? 'This editor does not isolate its nested frames in this browser. Safari can run Blender in its own tab: choose Open standalone below. Copilot tools require the combined editor in a current Chromium browser.'
+        : 'Your browser blocked isolated memory. Use an updated desktop browser with WebGPU.');
     }
     sessionStorage.setItem(retryKey, location.href);
     location.reload();
@@ -106,8 +108,12 @@ try {
         link.href = pngUrl;
         link.download = result.name;
         link.hidden = false;
-        fileStatus.textContent = 'PNG ready. Use Download PNG if the automatic download was blocked.';
-        link.click();
+        if (await bridge.openPngPreview(result)) {
+          fileStatus.textContent = 'PNG opened in the editor Images Preview. Choose its Download button to save on your device.';
+        } else {
+          fileStatus.textContent = 'PNG ready. Use Download PNG if the automatic download was blocked.';
+          link.click();
+        }
       } catch (error) {
         fileStatus.textContent = `PNG export failed: ${error.message}`;
       } finally {

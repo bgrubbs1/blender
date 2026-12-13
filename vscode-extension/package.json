@@ -1,0 +1,168 @@
+{
+  "name": "blender-browser-editor",
+  "displayName": "Blender Browser Editor",
+  "description": "Open browser-native Blender inside the repository editor.",
+  "version": "0.2.5",
+  "publisher": "bgrubbs1",
+  "license": "GPL-2.0-or-later",
+  "engines": {
+    "vscode": "^1.105.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "browser": "./extension.js",
+  "main": "./extension.js",
+  "extensionKind": [
+    "ui",
+    "workspace"
+  ],
+  "capabilities": {
+    "virtualWorkspaces": true,
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "Scene control and Python tools require a trusted workspace."
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "blenderBrowser.open",
+        "title": "Blender: Open Browser Editor",
+        "icon": "$(preview)"
+      }
+    ],
+    "languageModelTools": [
+      {
+        "name": "browser_blender_inspect",
+        "toolReferenceName": "browserBlenderScene",
+        "displayName": "Inspect Browser Blender",
+        "userDescription": "Inspect Browser Blender",
+        "modelDescription": "Read actual objects, transforms, dimensions, selection and current frame from the connected WebAssembly Blender scene. Use this browser tool, not the separate desktop MCP runtime.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(preview)",
+        "when": "blenderBrowser.connected",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "browser_blender_view",
+        "toolReferenceName": "browserBlenderView",
+        "displayName": "See Browser Blender",
+        "userDescription": "See Browser Blender",
+        "modelDescription": "Return an actual PNG image of the connected browser Blender canvas. Use this to visually verify modeling changes. The image excludes the surrounding editor and Copilot pane.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(preview)",
+        "when": "blenderBrowser.connected",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "browser_blender_python",
+        "toolReferenceName": "browserBlenderPython",
+        "displayName": "Run Browser Blender Python",
+        "userDescription": "Run Browser Blender Python",
+        "modelDescription": "Execute approved Python with bpy in the actual connected browser Blender scene. Set result to a small JSON value to return data, and print for output. Code runs in browser Blender, not the Codespace terminal. Runs from a Blender timer: context-sensitive operators require bpy.context.temp_override with a suitable window, area and region. Prefer direct bpy data properties. Inspect and visually check changes afterward.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(preview)",
+        "when": "blenderBrowser.connected",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16000
+            }
+          },
+          "required": [
+            "code"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "browser_blender_projects",
+        "toolReferenceName": "browserBlenderProjects",
+        "displayName": "List Browser Blender Projects",
+        "userDescription": "List Browser Blender Projects",
+        "modelDescription": "List .blend projects saved in this browser origin. These are browser files, not repository or Codespace files.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(preview)",
+        "when": "blenderBrowser.connected",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "browser_blender_save",
+        "toolReferenceName": "browserBlenderSave",
+        "displayName": "Save Browser Blender Project",
+        "userDescription": "Save Browser Blender Project",
+        "modelDescription": "Save the actual connected scene as a .blend file in browser project storage. Returns size and SHA-256. Existing files are preserved unless overwrite is explicitly true. Keep external backups using the page download link.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(preview)",
+        "when": "blenderBrowser.connected",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9 _.-]{0,79}\\.blend$",
+              "description": "Filename in this browser project store, such as scene.blend. No folders."
+            },
+            "overwrite": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "browser_blender_open",
+        "toolReferenceName": "browserBlenderOpen",
+        "displayName": "Open Browser Blender Project",
+        "userDescription": "Open Browser Blender Project",
+        "modelDescription": "Reopen a named .blend file from browser project storage, with project Python auto-execution disabled. Replaces unsaved scene changes. Returns scene data, file size and SHA-256 for verification.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(preview)",
+        "when": "blenderBrowser.connected",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9 _.-]{0,79}\\.blend$",
+              "description": "Filename in this browser project store, such as scene.blend. No folders."
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bgrubbs1/blender"
+  },
+  "files": [
+    "extension.js",
+    "README.md",
+    "COPYING"
+  ]
+}

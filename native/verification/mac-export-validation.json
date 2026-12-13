@@ -1,6 +1,6 @@
 {
-  "status": "targeted Mac browser checks passed; Safari embedded Copilot blocked by isolated-memory requirement",
-  "published_runtime_commit": "93dd2c1eccdc75edd1c3f81a3b43c012781f059e",
+  "status": "PNG exports verified in the combined Chromium/Copilot editor and standalone Safari; combined Safari runtime remains blocked",
+  "published_runtime_commit": "39d927d8587133848b25e56dbc912e09e8f029c3",
   "png_download": {
     "chromium": "passed; published site and local candidate",
     "safari": "passed; published site and local candidate; download permission accepted",
@@ -11,7 +11,10 @@
     ],
     "format": "8-bit RGBA PNG",
     "native_image_save_as": "still internal filesystem; use Export PNG for local download",
-    "embedded_browser_editor": "PNG and persistent backup link prepared; external download receipt remains unverified through the nested editor in the test browser"
+    "embedded_browser_editor": "passed: Export PNG opened host Images Preview; decoded at 192x108; Download created a real PNG on the Mac, viewed as a rendered cube",
+    "embedded_sha256": "4d117527815da870d594dac9e50c62e8f5f418000bc3831f42d346cb0c8e5908",
+    "safari_current_sha256": "ff97d5ae7903ef38707184a5c4c141bbfe9ebd392884d2c024e71908b4c1558d",
+    "transport": "read-only extension memory filesystem to host Images Preview; no repository file created"
   },
   "layout": {
     "chromium": "zero overlap measured using canvas/footer DOM rectangles; checked with wrapped status text",
@@ -39,16 +42,25 @@
     "workbench_render": "passed",
     "png_download": "passed",
     "browser_project_save_reopen": "passed through visible Python console; cube X=2 restored",
-    "editor_embed": "failed before runtime download with isolated-memory error; no browser protection was disabled"
+    "editor_embed": "failed before runtime download with isolated-memory error; no browser protection was disabled",
+    "isolation_query": "vscode-coi=3 on root editor did not propagate isolation to webview URLs; native app reported isolated-memory failure",
+    "recovery": "Open standalone in editor footer opened a separate Safari tab; launched Blender, rendered Workbench and downloaded a valid 15,828-byte 192x108 PNG",
+    "editor_png": "not end-to-end testable: embedded Blender cannot start in the tested Safari editor frames"
   },
   "limits": [
     "No full desktop feature parity established.",
     "Safari cannot run this threaded Blender runtime inside the tested nonisolated official editor frame.",
     "The standalone page provides setup instructions; official Copilot runs in the editor, not on GitHub Pages.",
-    "Nested editor PNG download receipt remains unverified by the test browser; standalone Chromium and Safari receipts are verified."
+    "Images Preview uses an internal editor action with a runtime capability check; future editor releases need retesting."
   ],
   "remaining": [
-    "Safari editor frame cannot provide isolated memory for this threaded WASM build.",
-    "External PNG download from the nested editor was not verified; standalone receipts passed."
-  ]
+    "Safari editor frame cannot provide isolated memory for this threaded WASM build. A repository-only extension change cannot alter its parent document headers."
+  ],
+  "extension_version": "0.2.5",
+  "research": [
+    "https://github.com/microsoft/vscode/blob/c1c08d4bc39acf595a956a93846b9cd257d466af/src/vs/workbench/contrib/imageCarousel/browser/imageCarousel.contribution.ts",
+    "https://github.com/microsoft/vscode/blob/c1c08d4bc39acf595a956a93846b9cd257d466af/src/vs/workbench/browser/download.ts",
+    "https://github.com/microsoft/vscode/blob/c1c08d4bc39acf595a956a93846b9cd257d466af/src/vs/base/common/network.ts"
+  ],
+  "tested_extension_source_commit": "47184ba86ab4cf06e6f9db825cc61db0b81e4481"
 }
