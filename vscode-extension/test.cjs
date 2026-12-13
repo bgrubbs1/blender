@@ -44,7 +44,7 @@ vm.runInNewContext(script, {
   document: { getElementById: id => elements[id] }, window: { addEventListener: (_type, handler) => { windowReceive = handler; } },
   acquireVsCodeApi: () => ({ postMessage: message => forwarded.push(message) }),
 });
-assert.equal(elements.blender.src, 'https://bgrubbs1.github.io/blender/native/?editor=0.2.3');
+assert.equal(elements.blender.src, 'https://bgrubbs1.github.io/blender/native/?editor=0.2.4');
 elements.blender.onload(); assert.equal(childMessages[0][1], 'https://bgrubbs1.github.io');
 const event = { origin: 'https://bgrubbs1.github.io', source, data: { type: 'blender-bridge-connection', channel, connected: true } };
 windowReceive({ ...event, origin: 'https://other.test' });
@@ -71,9 +71,11 @@ assert.equal(childMessages.length, 3);
   await receive(exportMessage);
   const preview = commands.find(args => args[0] === 'workbench.action.chat.openImageInCarousel');
   assert(preview, 'PNG export must open the host image preview outside the webview');
-  assert.equal(preview[1].name, 'Render_Result.png');
-  assert.equal(preview[1].mimeType, 'image/png');
-  assert.deepEqual([...preview[1].data], [137,80,78,71,13,10,26,10]);
+  assert.equal(preview[1].startIndex, 0);
+  const image = preview[1].collection.sections[0].images[0];
+  assert.equal(image.name, 'Render_Result.png');
+  assert.equal(image.mimeType, 'image/png');
+  assert.deepEqual([...image.data], [137,80,78,71,13,10,26,10]);
   assert.equal(sent.at(-1).type, 'blender-export-result');
   assert.equal(sent.at(-1).ok, true);
   const previewCount = commands.length;
