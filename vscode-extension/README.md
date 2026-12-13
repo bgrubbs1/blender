@@ -20,6 +20,21 @@ Reload the editor when prompted. Run **Blender: Open Browser Editor**, choose
 Copilot** opens the real editor Chat pane. Use a current desktop Chromium browser
 with WebGPU and Document-Isolation-Policy support.
 
+Mac browser checks: official personal Copilot can inspect the scene, receive
+real viewport pixels, create geometry, and save/reopen a project in Chromium.
+Safari runs the standalone Blender page, renders and downloads PNGs, but its
+editor frame blocks the isolated shared memory required by this runtime. Use
+Chromium for the combined Blender/Copilot editor workflow. The extension cannot
+enable a browser capability that Safari does not provide in that frame.
+PNG downloads were verified on the standalone page in Chromium and Safari.
+The editor prepares the PNG and backup link, but an external download receipt
+has not been verified from the nested editor frame by the test browser.
+
+Render Result metadata is incomplete in this alpha port: `has_data` may be
+false and `size` may be 0x0 after rendering. **Export PNG** acquires the actual
+render buffer; inspect the PNG's dimensions instead of treating that metadata
+as proof of a failed render.
+
 ## Tools
 
 | Chat reference | Purpose |

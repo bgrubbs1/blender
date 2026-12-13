@@ -1,0 +1,54 @@
+{
+  "status": "targeted Mac browser checks passed; Safari embedded Copilot blocked by isolated-memory requirement",
+  "published_runtime_commit": "93dd2c1eccdc75edd1c3f81a3b43c012781f059e",
+  "png_download": {
+    "chromium": "passed; published site and local candidate",
+    "safari": "passed; published site and local candidate; download permission accepted",
+    "size_bytes": 15828,
+    "dimensions": [
+      192,
+      108
+    ],
+    "format": "8-bit RGBA PNG",
+    "native_image_save_as": "still internal filesystem; use Export PNG for local download",
+    "embedded_browser_editor": "PNG and persistent backup link prepared; external download receipt remains unverified through the nested editor in the test browser"
+  },
+  "layout": {
+    "chromium": "zero overlap measured using canvas/footer DOM rectangles; checked with wrapped status text",
+    "safari": "native screenshot confirms separate footer beneath Blender status bar"
+  },
+  "copilot": {
+    "client": "official personal Copilot in existing browser editor",
+    "inspect": "passed",
+    "gpu_viewport_image": "passed",
+    "geometry_creation": "UV sphere Mac_Browser_Verification at X=2",
+    "save": "mac-browser-20261213.blend",
+    "mutation_x": 9,
+    "reopened_x": 2,
+    "sha256": "edea3243d8281e30d3169d82718a9266134ce28095a9fd6cc5bd01dd170cc466",
+    "approval": "Allow Once per tool; no persistent grants",
+    "updated_runtime_reopen": "passed after full page reload; X=2",
+    "updated_runtime_render": "passed; Workbench 192x108",
+    "updated_runtime_gpu_image": "passed through official Copilot client; one earlier editor tab retained a phone-sized viewport",
+    "desktop_layout": "1280x720 desktop editor; connected personal Copilot reopened project and verified sphere X=2; Workbench render completed",
+    "render_result_metadata": "Render Result size returned 0x0 after successful render; external PNG export verifies pixels and dimensions",
+    "desktop_gpu_image": "passed; Copilot identified selected Mac_Browser_Verification sphere, perspective grid, gizmo, Python Console, Text Editor, Outliner, Properties and Workbench control"
+  },
+  "safari": {
+    "standalone_startup": "passed on published site",
+    "workbench_render": "passed",
+    "png_download": "passed",
+    "browser_project_save_reopen": "passed through visible Python console; cube X=2 restored",
+    "editor_embed": "failed before runtime download with isolated-memory error; no browser protection was disabled"
+  },
+  "limits": [
+    "No full desktop feature parity established.",
+    "Safari cannot run this threaded Blender runtime inside the tested nonisolated official editor frame.",
+    "The standalone page provides setup instructions; official Copilot runs in the editor, not on GitHub Pages.",
+    "Nested editor PNG download receipt remains unverified by the test browser; standalone Chromium and Safari receipts are verified."
+  ],
+  "remaining": [
+    "Safari editor frame cannot provide isolated memory for this threaded WASM build.",
+    "External PNG download from the nested editor was not verified; standalone receipts passed."
+  ]
+}
