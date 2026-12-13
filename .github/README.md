@@ -2,6 +2,8 @@
 
 # Blender in the browser
 
+> **Browser-editor integration status:** The [extension and live test record](https://github.com/bgrubbs1/blender/tree/codex/browser-editor/vscode-extension) are available. Personal Copilot passed in the existing Codespaces web client; browser-native Blender is blocked inside the editor by unavailable isolated memory. The full combined workspace is not working. The standalone preview below remains separate.
+
 An experimental Blender 5.3.0 Alpha WebAssembly port, running on your device
 with WebGPU. GitHub Pages serves the application files; the browser executes
 Blender and draws its native interface.
