@@ -1,5 +1,6 @@
 """Usage: python -m unittest discover -s tools -p test_native_ui.py"""
 import importlib.util
+from html.parser import HTMLParser
 import json
 from pathlib import Path
 import tempfile
@@ -45,6 +46,38 @@ class NativeUITests(unittest.TestCase):
                 installer.assistant_url(value)
         for value in ('', 'https://assistant.internal/', 'http://localhost:3001/'):
             self.assertEqual(installer.assistant_url(value), value)
+
+
+class EntryElements(HTMLParser):
+    def __init__(self, html):
+        super().__init__()
+        self.elements = []
+        self.feed(html)
+
+    def handle_starttag(self, tag, attrs):
+        self.elements.append((tag, dict(attrs)))
+
+
+class NativeEntryTests(unittest.TestCase):
+    def setUp(self):
+        spec = importlib.util.spec_from_file_location('native_entry', ROOT / 'tools/native_entry.py')
+        self.entry = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.entry)
+
+    def test_default_does_not_navigate_to_an_unready_private_editor(self):
+        html = self.entry.render_entry('Blender', 'https://editor.test/', resume='https://session.test/')
+        main = next(attrs for tag, attrs in EntryElements(html).elements if tag == 'main')
+        self.assertEqual(main['data-auto-open'], 'false')
+
+    def test_session_can_be_started_before_opening_the_editor(self):
+        html = self.entry.render_entry('Blender', 'https://editor.test/', resume='https://session.test/')
+        links = [attrs['href'] for tag, attrs in EntryElements(html).elements if tag == 'a']
+        self.assertLess(links.index('https://session.test/'), links.index('https://editor.test/'))
+
+    def test_automatic_navigation_remains_an_explicit_option(self):
+        html = self.entry.render_entry('Blender', 'https://editor.test/', manual=False)
+        main = next(attrs for tag, attrs in EntryElements(html).elements if tag == 'main')
+        self.assertEqual(main['data-auto-open'], 'true')
 
 
 if __name__ == '__main__':
