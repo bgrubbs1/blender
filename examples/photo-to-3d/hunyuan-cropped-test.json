@@ -1,0 +1,40 @@
+{
+  "source_page": "https://www.pexels.com/photo/yellow-duck-toy-590750/",
+  "photographer": "NEOSiAM 18+",
+  "input_sha256": "d5a4bf466265ad6abed79a622bb2db634920250bfcd647c3e0aa26f82e2af423",
+  "input_size": [
+    513,
+    513
+  ],
+  "model": "tencent/Hunyuan3D-2mini",
+  "model_snapshot": "f90a0f7df7d5e6f71109cf333f6a95a0ae3194a6",
+  "subfolder": "hunyuan3d-dit-v2-mini-turbo",
+  "steps": 5,
+  "octree_resolution": 192,
+  "seconds": 60.32799999999406,
+  "vertices": 129232,
+  "faces": 259168,
+  "bounds": [
+    [
+      -1.0002669095993042,
+      -0.8718979358673096,
+      -0.7953066229820251
+    ],
+    [
+      0.9908180236816406,
+      0.8671258091926575,
+      0.785033643245697
+    ]
+  ],
+  "watertight": true,
+  "output_sha256": "ae3f301b90bc7b0b06d9476983aba8c7dd559713af26fdff099e73c452c27ca8",
+  "output_bytes": 4661616,
+  "glb_reopen_verified": true,
+  "training_performed": false,
+  "limitations": [
+    "Single photo; hidden geometry is inferred.",
+    "Shape-only baseline, no texture generation.",
+    "Public white-background sample segmented by color saturation and cropped; not a general photo segmenter.",
+    "No dimensional accuracy or engineering suitability verified."
+  ]
+}
