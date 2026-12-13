@@ -15,7 +15,7 @@ if count != 1:
     raise ValueError(f'Expected one gpu-capture.mjs reference, found {count}')
 caller.write_text(module)
 script = startup.read_text()
-for name in ('copilot-bridge.mjs', 'copilot_bridge.py'):
+for name in ('copilot-bridge.mjs', 'copilot_bridge.py', 'startup.mjs', 'assets/index-H44TIe2s.js'):
     version = hashlib.sha256((root / name).read_bytes()).hexdigest()[:16]
     script, count = re.subn(r'\./' + re.escape(name) + r'(?:\?v=[a-f0-9]+)?', f'./{name}?v={version}', script)
     if count != 1:

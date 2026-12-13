@@ -36,9 +36,9 @@
 
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
 
-    <script type="module" src="./bootstrap.js?v=39cfca7f751c4a78"></script>
+    <script type="module" src="./bootstrap.js?v=6723c007faec3f26"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-C7fpELON.css">
-      <link rel="stylesheet" href="./preview.css?v=c1d1ee9078868e0a" />
+      <link rel="stylesheet" href="./preview.css?v=35f7dcec2f9eea93" />
   </head>
   <body>
     <section id="splash" aria-live="polite">
@@ -131,19 +131,20 @@
     </section>
     <noscript>Enable JavaScript and WebGPU to run Blender.</noscript>
     <canvas id="canvas" width="1536" height="864" tabindex="0"></canvas>
-    <!-- Credit badge: a sibling of #splash (NOT a child) so it keeps floating
-         over the running Blender canvas after the splash is hidden. -->
-    <div class="credit-badge">
+    <nav class="credit-badge" aria-label="Browser Blender controls">
       <button id="open-blend" type="button" disabled>Open .blend</button>
       <button id="saved-projects" type="button" disabled>Saved projects</button>
-      <button id="connect-copilot" type="button" disabled>Connect Copilot</button>
+      <button id="connect-copilot" type="button" hidden disabled>Connect Copilot</button>
+      <a id="copilot-setup" href="../vscode-extension/README.md" target="_blank" rel="noreferrer">Copilot setup</a>
+      <button id="export-png" type="button" disabled>Export PNG</button>
       <input id="blend-upload" type="file" accept=".blend" hidden />
       <a id="download-blend" hidden>Download .blend</a>
+      <a id="download-png" hidden>Download PNG</a>
       <span id="file-status" role="status"></span>
       <a href="./README.md" target="_blank" rel="noreferrer">Preview notes</a><span class="credit-sep">|</span><span>Port by</span>
       <a href="https://developer.puter.com" target="_blank" rel="noreferrer">Puter</a>
       <span class="credit-sep" aria-hidden="true">|</span>
       <a href="https://github.com/heyputer/blender-wasm" target="_blank" rel="noreferrer">GitHub</a>
-    </div>
+    </nav>
   </body>
 </html>

@@ -1,8 +1,11 @@
 /* Usage: adjust the startup page here; Blender draws its own interface. */
-body { font-family: system-ui, sans-serif; }
-.credit-badge { max-width: calc(100vw - 24px); flex-wrap: wrap; }
-#open-blend, #saved-projects, #connect-copilot { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
-#open-blend:disabled, #saved-projects:disabled, #connect-copilot:disabled { opacity: .5; cursor: default; }
+body { font-family: system-ui, sans-serif; --toolbar-height: 48px; }
+#canvas { inset: 0 0 auto; width: 100%; height: calc(100dvh - var(--toolbar-height)); }
+.credit-badge { bottom: 0; left: 0; transform: none; width: 100%; max-width: none; height: auto; min-height: 36px; flex-wrap: wrap; justify-content: center; padding: 6px 10px max(6px, env(safe-area-inset-bottom)); border-radius: 0; gap: 6px 12px; line-height: 1.35; white-space: normal; pointer-events: auto; background: #252525; color: #ddd; border-color: #444; }
+.credit-badge a { color: #b8d8ff; }
+.credit-badge button { border: 1px solid #666; border-radius: 4px; padding: 4px 8px; background: #333; color: inherit; font: inherit; cursor: pointer; }
+.credit-badge button:disabled { opacity: .5; cursor: default; }
+#file-status { flex-basis: 100%; text-align: center; }
 #file-status:empty { display: none; }
 .startup-error { max-width: 34rem; margin: 16px 0 0; color: #8d241a; font-size: 15px; line-height: 1.5; text-align: left; overflow-wrap: anywhere; }
 .startup-error[hidden] { display: none; }

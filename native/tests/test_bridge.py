@@ -25,7 +25,7 @@ class BridgeTests(unittest.TestCase):
             self.open_arguments = kwargs
 
         functions = [node for node in ast.parse((Path(__file__).parents[1] / 'copilot_bridge.py').read_text()).body
-                     if isinstance(node, ast.FunctionDef) and node.name in ('project_path', 'dispatch', 'poll')]
+                     if isinstance(node, ast.FunctionDef) and node.name in ('project_path', 'export_png', 'dispatch', 'poll')]
         self.scope = {'os': os, 're': re, 'json': json, 'io': io, 'contextlib': contextlib, 'traceback': traceback,
                       'QUEUE': self.temporary.name, 'PROJECTS': self.temporary.name,
                       'inspect_scene': lambda: {'objects': ['Cube']},
@@ -48,6 +48,34 @@ class BridgeTests(unittest.TestCase):
         self.call('open', name='scene.blend')
         self.assertFalse(self.open_arguments['load_ui'])
         self.assertFalse(self.open_arguments['use_scripts'])
+
+    def test_png_export_restores_settings_and_uses_displayed_image(self):
+        settings = types.SimpleNamespace(file_format='JPEG', color_mode='RGB', color_depth='16')
+        scene = types.SimpleNamespace(render=types.SimpleNamespace(image_settings=settings))
+        captured = []
+        def save_render(path, **kwargs):
+            captured.append((settings.file_format, settings.color_mode, settings.color_depth, kwargs['scene']))
+            Path(path).write_bytes(b'\x89PNG\r\n\x1a\nfixture')
+        image = types.SimpleNamespace(name='Render Result', type='RENDER_RESULT', has_data=False, save_render=save_render)
+        self.scope['bpy'].context = types.SimpleNamespace(scene=scene, window_manager=types.SimpleNamespace(windows=[
+            types.SimpleNamespace(screen=types.SimpleNamespace(areas=[
+                types.SimpleNamespace(type='IMAGE_EDITOR', spaces=types.SimpleNamespace(active=types.SimpleNamespace(image=image)))
+            ]))
+        ]))
+        self.scope['bpy'].data = types.SimpleNamespace(images={})
+        result = self.call('export_png')
+        self.assertEqual(Path(result['path']).read_bytes()[:8], b'\x89PNG\r\n\x1a\n')
+        self.assertEqual(captured, [('PNG', 'RGBA', '8', scene)])
+        self.assertEqual((settings.file_format, settings.color_mode, settings.color_depth), ('JPEG', 'RGB', '16'))
+        def fail(*args, **kwargs):
+            raise RuntimeError('export failed')
+        image.save_render = fail
+        with self.assertRaisesRegex(RuntimeError, 'export failed'):
+            self.call('export_png')
+        self.assertEqual((settings.file_format, settings.color_mode, settings.color_depth), ('JPEG', 'RGB', '16'))
+        image.type = 'IMAGE'
+        with self.assertRaisesRegex(ValueError, 'Render an image'):
+            self.call('export_png')
 
     def test_python_and_queue_errors(self):
         response = self.call('python', code="print('ready'); result={'answer':42}")
