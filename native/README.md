@@ -49,9 +49,12 @@ evicted; keep downloaded project backups. This is an alpha port, not a promise
 of desktop feature parity. Large scenes, rendering, add-ons, file access,
 animation, and import/export need separate compatibility testing.
 
-For rendered images, choose **Export PNG** in the browser toolbar. It downloads
+For rendered images, choose **Export PNG** in the browser toolbar. It exports
 the image displayed in an Image Editor, or the latest Render Result when no
-image is displayed. A **Download PNG** link remains available for a manual click
+image is displayed. In the combined Copilot editor, it opens **Images Preview**;
+choose that preview's **Download** button to save on your device. The live Mac
+Chromium test produced a valid 192×108 PNG through this route. In standalone
+Blender, the button downloads directly. A **Download PNG** link remains available for a manual click
 if the browser blocks the automatic download. Safari may ask permission to
 download. PNG export uses 8-bit RGBA and restores the scene's output settings.
 Blender's native Image → Save As still writes to its internal browser filesystem;
@@ -126,10 +129,13 @@ and the file survived a full browser/editor reload. The GPU capture path was
 verified by Copilot describing the visible interface. See
 [the editor test record](../vscode-extension/validation.json).
 
-The test browser cannot verify an external embedded download receipt or local
-file reimport for this editor frame. Browser project-store persistence and
-reopening are verified. Phone support, complex rendering, large scenes, and full
-desktop feature parity remain unverified.
+An external PNG receipt is verified through the Chromium editor's Images
+Preview. Local .blend reimport through that editor frame remains unverified.
+Browser project-store persistence and reopening are verified. Safari runs the
+standalone app and downloads PNGs, but its nonisolated editor frames cannot run
+this threaded build. **Open standalone** provides the tested Safari opening
+path; Copilot tools stay disconnected in that separate instance. Phone support,
+complex rendering, large scenes, and full desktop feature parity remain unverified.
 
 ## Safari startup correction — December 13, 2026
 
