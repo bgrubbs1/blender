@@ -40,11 +40,45 @@ def inspect_scene():
     }
 
 
+def export_png():
+    image = None
+    for window in bpy.context.window_manager.windows:
+        for area in window.screen.areas:
+            if area.type == 'IMAGE_EDITOR':
+                candidate = area.spaces.active.image
+                if candidate and (candidate.has_data or candidate.type == 'RENDER_RESULT'):
+                    image = candidate
+                    break
+        if image:
+            break
+    if image is None:
+        image = bpy.data.images.get('Render Result')
+    # Render Result keeps its pixels outside the usual image buffer. has_data
+    # can be false even after a successful render; save_render acquires them.
+    if image is None or (not image.has_data and image.type != 'RENDER_RESULT'):
+        raise ValueError('Render an image or display an image in Blender first.')
+    scene = bpy.context.scene
+    settings = scene.render.image_settings
+    original = (settings.file_format, settings.color_mode, settings.color_depth)
+    path = os.path.join(QUEUE, 'export.png')
+    try:
+        settings.file_format = 'PNG'
+        settings.color_mode = 'RGBA'
+        settings.color_depth = '8'
+        image.save_render(path, scene=scene)
+    finally:
+        settings.file_format, settings.color_mode, settings.color_depth = original
+    name = re.sub(r'[^A-Za-z0-9_.-]', '_', image.name)[:70] or 'image'
+    return {'path': path, 'name': name + '.png'}
+
+
 def dispatch(request):
     operation = request.get('operation')
     data = request.get('input') or {}
     if operation == 'inspect':
         return inspect_scene()
+    if operation == 'export_png':
+        return export_png()
     if operation == 'screenshot':
         for window in bpy.context.window_manager.windows:
             for area in window.screen.areas:
