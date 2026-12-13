@@ -11,6 +11,7 @@ export function installBrowserBridge(win, doc) {
   const status = doc.getElementById('file-status');
   let module, peer, readyTimer, ready = false, connected = false, halted = false, queued = 0;
   let serial = Promise.resolve();
+  const previews = new Map();
   const send = data => peer && win.parent.postMessage({ ...data, channel: peer.channel }, peer.origin);
   const connection = () => send({ type: 'blender-bridge-connection', connected: connected && ready });
   button.onclick = () => {
@@ -84,7 +85,17 @@ export function installBrowserBridge(win, doc) {
       connection();
       return;
     }
-    if (!peer || event.origin !== peer.origin || message?.channel !== peer.channel || message.type !== 'blender-call') return;
+    if (!peer || event.origin !== peer.origin || message?.channel !== peer.channel) return;
+    if (message.type === 'blender-export-result') {
+      const preview = previews.get(message.id);
+      if (preview) {
+        clearTimeout(preview.timer); previews.delete(message.id);
+        if (message.ok) preview.resolve(true);
+        else preview.reject(new Error(String(message.error || 'Editor preview failed.')));
+      }
+      return;
+    }
+    if (message.type !== 'blender-call') return;
     if (!/^[a-f0-9-]{36}$/.test(message.id || '')) return;
     const run = async () => {
       try {
@@ -119,7 +130,19 @@ export function installBrowserBridge(win, doc) {
   // A module with top-level await may finish after iframe.onload. Ask for
   // the pinned handshake once listening, and again when Python is ready.
   if (win.parent !== win) win.parent.postMessage({ type: 'blender-bridge-ready' }, '*');
-  return { exportPng() {
+  return { openPngPreview({ bytes, name }) {
+    if (!peer) return Promise.resolve(false);
+    if (bytes.length > 16 * 1024 * 1024) return Promise.reject(new Error('PNG exceeds the 16 MB editor preview limit. Use the standalone page to download.'));
+    if (previews.size) return Promise.reject(new Error('Another PNG preview is still opening.'));
+    const id = crypto.randomUUID();
+    let binary = '';
+    for (let offset = 0; offset < bytes.length; offset += 32768) binary += String.fromCharCode(...bytes.subarray(offset, offset + 32768));
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => { previews.delete(id); reject(new Error('The editor did not open the PNG preview. Update the Blender Browser Editor extension and retry.')); }, 10000);
+      previews.set(id, { resolve, reject, timer });
+      send({ type: 'blender-export-png', id, name, image: btoa(binary) });
+    });
+  }, exportPng() {
     if (!ready || halted) return Promise.reject(new Error('Wait for Blender to finish starting.'));
     if (queued >= 8) return Promise.reject(new Error('Blender is busy. Wait for its current operation.'));
     queued++;
@@ -137,6 +160,8 @@ export function installBrowserBridge(win, doc) {
   }, stop() {
     halted = true; ready = false; connected = false;
     clearInterval(readyTimer);
+    for (const preview of previews.values()) { clearTimeout(preview.timer); preview.reject(new Error('Blender stopped.')); }
+    previews.clear();
     button.disabled = true; button.textContent = 'Connect Copilot';
     if (exportButton) exportButton.disabled = true;
     connection();

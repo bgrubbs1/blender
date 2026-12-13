@@ -1,7 +1,7 @@
 // Usage: run "Blender: Open Browser Editor", launch Blender, then choose Connect Copilot.
 const vscode = require('vscode');
 const APP_ORIGIN = 'https://bgrubbs1.github.io';
-const APP_URL = `${APP_ORIGIN}/blender/native/?editor=0.2.2`;
+const APP_URL = `${APP_ORIGIN}/blender/native/?editor=0.2.3`;
 let panel, channel, connected = false;
 const pending = new Map();
 
@@ -53,7 +53,7 @@ function activate(context) {
 <style nonce="${nonce}">html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#202020;color:#ddd;font:12px system-ui}iframe{width:100%;height:calc(100% - 28px);border:0}footer{height:28px;display:flex;align-items:center;padding:0 10px;gap:12px}button{font:inherit;color:inherit;background:#333;border:1px solid #777;border-radius:3px;cursor:pointer}</style>
 </head><body>
 <iframe id="blender" title="Browser-native Blender" allow="cross-origin-isolated; clipboard-read; clipboard-write; fullscreen" sandbox="allow-scripts allow-same-origin allow-downloads allow-forms allow-pointer-lock"></iframe>
-<footer><span id="status">Blender view loading…</span><button id="copilot">Show Copilot</button></footer>
+<footer><span id="status">Blender view loading…</span><button id="copilot">Show Copilot</button><button id="standalone" title="Open Blender in its own tab. Copilot tools do not connect to that separate instance.">Open standalone</button></footer>
 <script nonce="${nonce}">
 (() => {
   const vscode = acquireVsCodeApi();
@@ -72,13 +72,14 @@ function activate(context) {
       } else if (message?.channel === channel && message.type === 'blender-bridge-connection') {
         document.getElementById('status').textContent = message.connected ? 'Copilot connected to browser Blender' : 'Copilot disconnected';
         vscode.postMessage(message);
-      } else if (message?.channel === channel && message.type === 'blender-response') vscode.postMessage(message);
+      } else if (message?.channel === channel && (message.type === 'blender-response' || message.type === 'blender-export-png')) vscode.postMessage(message);
       return;
     }
-    if (message?.channel === channel && message.type === 'blender-call') frame.contentWindow.postMessage(message, '${APP_ORIGIN}');
+    if (message?.channel === channel && (message.type === 'blender-call' || message.type === 'blender-export-result')) frame.contentWindow.postMessage(message, '${APP_ORIGIN}');
   });
   frame.src = '${APP_URL}';
   document.getElementById('copilot').onclick = () => vscode.postMessage({type:'show-copilot'});
+  document.getElementById('standalone').onclick = () => vscode.postMessage({type:'open-standalone'});
 })();
 </script></body></html>`;
     context.subscriptions.push(panel.webview.onDidReceiveMessage(async message => {
@@ -87,8 +88,25 @@ function activate(context) {
         catch (error) { vscode.window.showErrorMessage(`Copilot could not open: ${error.message}`); }
         return;
       }
+      if (message?.type === 'open-standalone') {
+        await vscode.env.openExternal(vscode.Uri.parse(APP_URL));
+        return;
+      }
       if (activeChannel !== channel || message?.channel !== activeChannel) return;
-      if (message.type === 'blender-bridge-connection') {
+      if (message.type === 'blender-export-png') {
+        try {
+          if (!/^[a-f0-9-]{36}$/.test(message.id || '') || !/^[A-Za-z0-9_. -]{1,80}\.png$/i.test(message.name || '') ||
+              typeof message.image !== 'string' || !/^[A-Za-z0-9+/=]{1,22369624}$/.test(message.image)) throw new Error('Invalid PNG export message.');
+          const bytes = Uint8Array.from(atob(message.image), char => char.charCodeAt(0));
+          if (bytes.length > 16 * 1024 * 1024 || ![137,80,78,71,13,10,26,10].every((byte, index) => bytes[index] === byte)) throw new Error('Invalid PNG or image exceeds the 16 MB editor preview limit.');
+          const command = 'workbench.action.chat.openImageInCarousel';
+          if (!(await vscode.commands.getCommands(true)).includes(command)) throw new Error('This editor version has no Images Preview download support. Open the standalone Blender page to download.');
+          await vscode.commands.executeCommand(command, { name: message.name, mimeType: 'image/png', data: bytes, title: 'Blender PNG — choose Download' });
+          await panel?.webview.postMessage({ type: 'blender-export-result', channel: activeChannel, id: message.id, ok: true });
+        } catch (error) {
+          await panel?.webview.postMessage({ type: 'blender-export-result', channel: activeChannel, id: message.id, ok: false, error: error.message });
+        }
+      } else if (message.type === 'blender-bridge-connection') {
         if (!message.connected) disconnect('Browser Blender was disconnected.');
         else { connected = true; vscode.commands.executeCommand('setContext', 'blenderBrowser.connected', true); }
       } else if (message.type === 'blender-response') {
