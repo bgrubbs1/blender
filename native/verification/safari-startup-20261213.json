@@ -27,7 +27,18 @@
     "physical_phone_rendering_proven": false,
     "updated_preflight_error_ui": "passed: visible no-WebGPU explanation and Reload Blender; project controls disabled"
   },
-  "published_site_acceptance": "pending",
+  "published_site_acceptance": {
+    "graphics_fix_commit": "d3076ca262c",
+    "safari_27_2_native_interface_rendered": true,
+    "chromium_native_interface_rendered": true,
+    "safari_new_project_save": {
+      "name": "safari-live-9bdc53e7.blend",
+      "bytes": 99497,
+      "saved_cube_x": 2
+    },
+    "safari_saved_project_open": "passed: native file reopened and saved view/console restored",
+    "memory_setup_reload": "one live setup stalled; a fresh controlled reload completed; registration and ready waits now have unit-tested 15-second deadlines"
+  },
   "physical_iphone_acceptance": "pending; paired device inspection requires owner enabling Web Inspector",
   "checks": [
     "required JSPI and shared-memory feature detection",
@@ -36,7 +47,8 @@
     "first rendered frame enables controls and starts bridge",
     "observed native exit and GLSL failure logs show Reload Blender",
     "abort, script error, rejected promise and bounded startup timeout show error",
-    "runtime stop disconnects and prevents further Copilot calls"
+    "runtime stop disconnects and prevents further Copilot calls",
+    "service-worker registration and ready promises have a tested 15-second memory-setup deadline"
   ],
   "limitations": [
     "Tested workflow does not establish desktop feature parity",
