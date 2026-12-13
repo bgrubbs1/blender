@@ -1,4 +1,5 @@
-import { installBrowserBridge } from './copilot-bridge.mjs?v=d3506e3ed6d24185';
+import { installBrowserBridge } from './copilot-bridge.mjs?v=cedc05d4d0245d0c';
+import { checkRuntimeSupport, installStartupMonitor } from './startup.mjs?v=16b882037ba7a08f';
 // Usage: serve this directory over HTTPS, or http://localhost for development.
 // The worker provides the strict isolation required by WASM threads on Pages.
 const status = document.getElementById('splash-status');
@@ -8,6 +9,10 @@ const retryKey = 'blender-native-isolation-reload-v2';
 const reportState = state => {
   if (window.parent !== window) window.parent.postMessage({ type: 'blender-browser-status', state }, '*');
 };
+const startup = installStartupMonitor(window, document, {
+  onReady() { bridge.start(window.Module); reportState('ready'); },
+  onError() { bridge.stop(); reportState('error'); },
+});
 try {
   if (!window.crossOriginIsolated) {
     if (!window.isSecureContext || !('serviceWorker' in navigator)) {
@@ -54,11 +59,15 @@ try {
   } else {
     sessionStorage.removeItem(retryKey);
     reportState('isolated');
-    if (!navigator.gpu) throw new Error('WebGPU is unavailable. Use an updated browser with hardware acceleration.');
+    await checkRuntimeSupport(window);
     const pythonResponse = await fetch('./copilot_bridge.py?v=65fed1b5e49dbbe5', { cache: 'no-cache' });
     if (!pythonResponse.ok) throw new Error('Could not load the browser Copilot bridge. Refresh to retry.');
     const pythonBridge = new Uint8Array(await pythonResponse.arrayBuffer());
     window.__BARGS = ['--disable-autoexec', '--python', '/copilot_bridge.py'];
+    // Wink reports GL 3.2 on Safari despite supporting the shader operations
+    // used by this build. Select Blender's 4.3 parser profile; actual WebGPU
+    // feature/limit queries and validation remain enabled in the driver.
+    window.__CAPENV = { MESA_GL_VERSION_OVERRIDE: '4.3', MESA_GLSL_VERSION_OVERRIDE: '430' };
     await import('./assets/index-H44TIe2s.js');
     // Use the port's download save path on every browser. This keeps Save
     // usable without granting a web page persistent access to a local folder.
@@ -71,11 +80,8 @@ try {
         module.FS.writeFile('/copilot_bridge.py', pythonBridge);
         initialize?.();
         module.ccall('blender_web_set_has_fsaccess', null, ['number'], [0]);
-        document.getElementById('open-blend').disabled = false;
-        document.getElementById('saved-projects').disabled = false;
-        bridge.start(module);
-        reportState('ready');
       };
+      startup.attach(module);
     }, { once: true });
     const fileInput = document.getElementById('blend-upload');
     const fileStatus = document.getElementById('file-status');
@@ -132,8 +138,6 @@ try {
     });
   }
 } catch (error) {
-  reportState('error');
-  status.textContent = error.message;
-  document.getElementById('progress-phase').textContent = 'Unable to start';
+  startup.fail(error);
   console.error(error);
 }

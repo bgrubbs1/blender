@@ -6,7 +6,7 @@ start a Codespace, stream a remote desktop, or require a Blender desktop install
 
 Open `https://bgrubbs1.github.io/blender/native/` in a current desktop browser
 with hardware WebGPU. Allow the initial download, then choose **Launch Blender**.
-A mouse and keyboard are recommended. Phone compatibility is not established.
+A mouse and keyboard are recommended. Safari/iOS 27 or later is required for WebAssembly Promise Integration; the page also checks isolated shared memory and a real WebGPU adapter before downloading the large runtime. Physical iPhone operation remains under verification.
 
 Blender opens in its native **Scripting** workspace: the 3D view and Python
 console are on the left, the text editor is in the center, and the scene and
@@ -118,3 +118,13 @@ The test browser cannot verify an external embedded download receipt or local
 file reimport for this editor frame. Browser project-store persistence and
 reopening are verified. Phone support, complex rendering, large scenes, and full
 desktop feature parity remain unverified.
+
+## Safari startup correction — December 13, 2026
+
+The original build failed in Safari 27.2 with `GLSL 4.30 is not supported`, then `Blender quit`. Wink reported OpenGL 3.2. The browser bootstrap now selects Mesa's OpenGL 4.3 and GLSL 430 parser profiles, matching this Blender build's startup shaders. Actual WebGPU device limits, feature queries and validation remain in place; this adjustment does not establish complete OpenGL or desktop Blender feature parity.
+
+The candidate rendered Blender's real Scripting workspace in desktop Safari. A Python console edit, new .blend save, unsaved position change and reopen restored the cube to X=2.0. An iOS 27 Simulator had no WebGPU adapter, so it cannot prove physical iPhone rendering. The updated page rejects that case before downloading the runtime.
+
+`startup.mjs` enables file controls and starts the Copilot bridge only after runtime initialization and a real first-frame message. Native exits, shader failures, aborts, script errors and a bounded three-minute startup deadline now show an error and Reload Blender; project storage is not cleared. The renderer compatibility change leaves the WebAssembly binary unchanged.
+
+Regression checks: `node native/tests/startup.test.mjs` and the existing native, Python and extension checks. See [startup verification](verification/safari-startup-20261213.json).

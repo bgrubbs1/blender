@@ -8,7 +8,7 @@ export function installBrowserBridge(win, doc) {
   const gpuCapture = installGpuCapture(win, doc.getElementById('canvas'));
   const button = doc.getElementById('connect-copilot');
   const status = doc.getElementById('file-status');
-  let module, peer, ready = false, connected = false, halted = false, queued = 0;
+  let module, peer, readyTimer, ready = false, connected = false, halted = false, queued = 0;
   let serial = Promise.resolve();
   const send = data => peer && win.parent.postMessage({ ...data, channel: peer.channel }, peer.origin);
   const connection = () => send({ type: 'blender-bridge-connection', connected: connected && ready });
@@ -115,10 +115,16 @@ export function installBrowserBridge(win, doc) {
   // A module with top-level await may finish after iframe.onload. Ask for
   // the pinned handshake once listening, and again when Python is ready.
   if (win.parent !== win) win.parent.postMessage({ type: 'blender-bridge-ready' }, '*');
-  return { start(runtime) {
+  return { stop() {
+    halted = true; ready = false; connected = false;
+    clearInterval(readyTimer);
+    button.disabled = true; button.textContent = 'Connect Copilot';
+    connection();
+  }, start(runtime) {
+    if (halted) return;
     module = runtime;
     const deadline = Date.now() + 30000;
-    const timer = setInterval(() => {
+    const timer = readyTimer = setInterval(() => {
       try {
         const marker = JSON.parse(module.FS.readFile(`${QUEUE}/ready.json`, { encoding: 'utf8' }));
         if (marker.ready) {
