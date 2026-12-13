@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-12",
+  "status": "blocked",
+  "desktop_install_required_for_tests": false,
+  "lightweight_github_editor": {
+    "repository_open": "passed",
+    "official_copilot_chat": "unavailable for the web platform"
+  },
+  "existing_codespaces_web_client": {
+    "personal_copilot_response": "BROWSER_COPILOT_READY",
+    "extension_0_1_2_install": "passed",
+    "open_blender_editor_tab": "passed",
+    "show_copilot_opens_side_pane": "passed",
+    "isolated_browser_memory": "unavailable",
+    "threaded_blender_startup": "blocked",
+    "compatibility_error_display": "passed"
+  },
+  "host_modes": {
+    "default": "webview works; isolated memory unavailable",
+    "vscode-coi=on": "webviews refused to load",
+    "vscode-coi=3": "webview works; isolated memory unavailable"
+  },
+  "local_checks": {
+    "syntax": "passed",
+    "capability_gate_lifecycle_and_chat_routing": "passed"
+  },
+  "wasm_scene_control_from_copilot": "not implemented",
+  "full_combined_workflow": "not working"
+}
