@@ -31,6 +31,7 @@
     "tests/startup.test.mjs": "e0ec32bc5778afba093153fc16f44444df3b305fc8bc89f8e44b83d86867b8d3",
     "tests/test_bridge.py": "50ef14f60b177df8d66d96304a9a3efcb11a7ddd8072ff15855532ff171d135c",
     "tools/prepare.py": "c5e3a9b6e7f8e73f2a2cc5bc9a99210b1a465bfbe8615c54a35eee4eb6e51d00",
+    "verification/mac-export-validation.json": "5ad31e49eea310ff5cf03bf7e899860e8a219c44669b4f9f6400656d6adffc84",
     "verification/safari-startup-20261213.json": "3dcf0357602cc8580f95f148b69f1e3652c70035f3d799068d758c7ecba45526",
     "wgsl-cache-gl.bin.zst": "2a01d78eeb7c28106329e4f45536d5b4ab28317be58f7252b1d7032f21ce56be",
     "wgsl-cache.json": "3c20f1fed6f51e89055cb20f9f9a86f481b35940ea73a2dae20f836283590f43"
