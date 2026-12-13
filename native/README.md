@@ -21,6 +21,9 @@ tabs. This startup layout was visually checked in the browser on December 12,
 | `index.html`, `preview.css` | Startup page and presentation |
 | `bootstrap.js` | Browser checks and startup |
 | `coi-serviceworker.js` | Strict memory isolation for WebAssembly threads |
+| `copilot-bridge.mjs` | Per-session editor connection and tool queue |
+| `copilot_bridge.py` | Scene inspection, approved bpy code, and named project operations |
+| `gpu-capture.mjs` | Capture rendered WebGPU pixels for Copilot |
 | `assets/` | Upstream compiled loader and styles |
 | `blender.js`, `blender.wasm.zst` | Compiled Blender runtime |
 | `assets.tar.zst` | Python, Blender scripts, fonts, and startup resources |
@@ -50,9 +53,19 @@ To bring a saved project back, choose **Open .blend** in the small bottom bar,
 select a local project, then select that project in Blender's file browser.
 The file is copied into browser storage and is not uploaded to a server.
 
-Copilot is **not connected to this browser runtime**. The native MCP bridge in
-the other variants does not automatically control this WebAssembly build.
-This page does not include an AI client, telemetry, remote storage, or sign-in.
+Copilot connects through the [repository's browser editor extension](../vscode-extension/README.md).
+Launch the app in that editor and choose **Connect Copilot** in the bottom bar.
+The official personal Copilot client can then inspect the scene, receive an
+actual GPU-frame image, run approved bpy Python, and save or reopen named browser
+projects. **Disconnect Copilot** disables new calls. The earlier desktop MCP
+bridge targets a different runtime.
+
+Named tool saves live in `/opfs/home/projects/`. Native Save also keeps a
+separate timestamped project copy there. **Saved projects** opens this directory
+in Blender. No project file is automatically committed to GitHub or uploaded to
+the Codespace. Invoked Copilot tools send their scene results and requested
+images to the official Copilot client. This page includes no model API key,
+standalone chat client, telemetry, or remote project storage.
 
 ## Upstream source and license
 
@@ -93,11 +106,15 @@ served from a plain Python HTTP server without special response headers:
 - The deployed GitHub Pages copy also passed normal editing, project download,
   and reimport; reopening restored X = 2 after a further deliberate move.
 
-The same runtime also loaded in the repository VSIX's editor frame, alongside
-the official personal Copilot pane. Normal object movement and Python execution
-passed there. Native Save produced a persistent download link; the test browser
-cannot retrieve blob downloads from embedded frames, so an embedded download
-receipt and downloaded-project reimport are not claimed. See
+The browser editor integration also passed live checks with official personal
+Copilot: scene inspection, approved Python geometry creation and edits, save,
+reopen, and an actual viewport PNG. A 119,757-byte project restored the test
+object from X=9 to the saved X=2. Its SHA-256 matched before and after reopening,
+and the file survived a full browser/editor reload. The GPU capture path was
+verified by Copilot describing the visible interface. See
 [the editor test record](../vscode-extension/validation.json).
 
-Phone support, complex rendering, and Copilot control remain unverified.
+The test browser cannot verify an external embedded download receipt or local
+file reimport for this editor frame. Browser project-store persistence and
+reopening are verified. Phone support, complex rendering, large scenes, and full
+desktop feature parity remain unverified.

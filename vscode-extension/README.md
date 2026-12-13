@@ -1,15 +1,20 @@
 # Browser Blender with personal Copilot — experimental
 
 Version 0.2.2 adds official VS Code language model tools for the browser-native
-Blender instance. Live integration verification is in progress; the current
-record is `validation.json`. Blender executes locally in the browser through
+Blender instance. The targeted browser workflow passed live verification on December 12, 2026;
+the current record is `validation.json`. Blender executes locally in the browser through
 WebAssembly and WebGPU. The existing personal Codespace hosts the editor and
 its official Copilot extension; no desktop Blender or VS Code install is needed.
 
 ## Start
 
-Install this repository's `blender-browser-editor-0.2.2.vsix` in the existing
-personal Codespace with `code --install-extension /tmp/blender-browser-editor-0.2.2.vsix`.
+In the existing personal Codespace's **browser terminal** (Bash), run:
+
+```bash
+curl --fail --location --max-time 60 https://raw.githubusercontent.com/bgrubbs1/blender/refs/heads/codex/browser-editor/vscode-extension/blender-browser-editor-0.2.2.vsix --output /tmp/blender-browser-editor-0.2.2.vsix
+code --install-extension /tmp/blender-browser-editor-0.2.2.vsix
+```
+
 Reload the editor when prompted. Run **Blender: Open Browser Editor**, choose
 **Launch Blender**, then **Connect Copilot** in Blender's bottom bar. **Show
 Copilot** opens the real editor Chat pane. Use a current desktop Chromium browser
@@ -32,7 +37,9 @@ red cube, take a viewport image, and save it as my-scene.blend."
 These tools target this browser's scene. The older desktop MCP bridge controls
 a separate runtime. Copilot uses its official personal sign-in and normal tool
 confirmation flow. Python has access to bpy and the runtime's browser files;
-review its proposed code. An already-running Python operation cannot be forcibly
+review its proposed code. It runs in a timer, so context-sensitive operators
+need an explicit `bpy.context.temp_override` with the appropriate UI region.
+Prefer direct data properties, and inspect partial changes after an error. An already-running Python operation cannot be forcibly
 stopped by cancelling the chat request. A timed-out request requires inspection
 before retrying.
 
@@ -45,6 +52,22 @@ at that directory. Opening through the tool keeps the current UI layout and
 disables embedded project scripts. Browser storage can be evicted; downloaded
 backups remain necessary. Nothing automatically commits project files to GitHub
 or uploads them to the Codespace.
+
+## Verified workflow
+
+Official personal Copilot inspected Blender, created a test sphere, saved a
+119,757-byte project, changed the test object from X=2 to X=9, and reopened the
+save with X=2 restored. Save and reopen SHA-256 matched. The file also survived a
+full browser/editor reload and reopened in a fresh runtime. Copilot received a
+real GPU-frame PNG and described Blender's actual interface. Original Cube,
+Light, and Camera objects were retained. The test used per-call approvals.
+
+The native and browser-canvas screenshot paths produced uniform images in the
+first test; the viewport tool now copies the rendered WebGPU frame before
+presentation. An initial `view_selected` context error was recovered through
+direct view properties. These checks do not establish complete desktop parity.
+The test browser cannot verify an external embedded download receipt or a local
+file reimport; the browser project-store roundtrip is verified.
 
 ## Connection and customization
 
