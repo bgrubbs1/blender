@@ -2,7 +2,7 @@
 
 # Blender in the browser
 
-> **Browser-editor integration status:** The [extension and live test record](https://github.com/bgrubbs1/blender/tree/codex/browser-editor/vscode-extension) are available. Personal Copilot passed in the existing Codespaces web client; browser-native Blender is blocked inside the editor by unavailable isolated memory. The full combined workspace is not working. The standalone preview below remains separate.
+> **Browser-editor integration status:** Real browser-native Blender now loads inside the [repository editor extension](https://github.com/bgrubbs1/blender/tree/codex/browser-editor/vscode-extension), beside official personal Copilot in the existing Codespaces web client. Object movement and Python execution passed. Automatic Copilot scene control is not implemented; embedded download receipt and reimport remain unverified. No desktop Blender or VS Code installation was required.
 
 An experimental Blender 5.3.0 Alpha WebAssembly port, running on your device
 with WebGPU. GitHub Pages serves the application files; the browser executes
@@ -19,7 +19,7 @@ installation is needed for this preview. Mobile support is unverified.
 ## Open, edit, save
 
 - Edit with Blender's normal interface, shortcuts, and Python console.
-- Use **File → Save** to download a `.blend` project.
+- Use **File → Save** to prepare a `.blend` download. A **Download .blend** link remains available if the automatic download is suppressed.
 - Choose **Open .blend** in the bottom bar to select a saved project, then open
   that file in Blender's file browser. Project bytes stay in browser storage.
 - Keep downloaded backups: browser storage can be cleared or evicted.
@@ -49,7 +49,7 @@ all add-ons, mobile clients, and every import/export format are not established.
 
 ## Adjust the website
 
-The web files are in [`native/` on `codex/browser-native`](https://github.com/bgrubbs1/blender/tree/codex/browser-editor/native):
+The web files are in [`native/` on `codex/browser-editor`](https://github.com/bgrubbs1/blender/tree/codex/browser-editor/native):
 `index.html` and `preview.css` control presentation; `bootstrap.js` controls
 startup and project file handling. The scoped service worker enables strict
 memory isolation needed by WebAssembly threads on Pages. Upstream engine files,
