@@ -16,10 +16,11 @@ const FS = {
   },
 };
 const bridge = installBrowserBridge(win, doc);
+const initialReplies = replies.length;
 const channel = crypto.randomUUID(), origin = 'https://abc123.assets.github.dev';
 const hello = { source: parent, origin, data: { type: 'blender-bridge-hello', channel } };
-receive({ ...hello, origin: 'https://attacker.test' }); assert.equal(replies.length, 0);
-receive({ ...hello, source: {} }); assert.equal(replies.length, 0);
+receive({ ...hello, origin: 'https://attacker.test' }); assert.equal(replies.length, initialReplies);
+receive({ ...hello, source: {} }); assert.equal(replies.length, initialReplies);
 receive(hello);
 files.set('/tmp/copilot-browser/ready.json', '{"ready":true}'); bridge.start({ FS });
 await new Promise(resolve => setTimeout(resolve, 130)); assert.equal(button.disabled, false);

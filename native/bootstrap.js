@@ -1,6 +1,8 @@
+import { installBrowserBridge } from './copilot-bridge.mjs?v=78809677034796c5';
 // Usage: serve this directory over HTTPS, or http://localhost for development.
 // The worker provides the strict isolation required by WASM threads on Pages.
 const status = document.getElementById('splash-status');
+const bridge = installBrowserBridge(window, document);
 const retryKey = 'blender-native-isolation-reload-v2';
 // Only fixed readiness states cross the frame boundary; never project data.
 const reportState = state => {
@@ -53,11 +55,9 @@ try {
     sessionStorage.removeItem(retryKey);
     reportState('isolated');
     if (!navigator.gpu) throw new Error('WebGPU is unavailable. Use an updated browser with hardware acceleration.');
-    const { installBrowserBridge } = await import('./copilot-bridge.mjs?v=53969821b24e3b4b');
     const pythonResponse = await fetch('./copilot_bridge.py?v=65fed1b5e49dbbe5', { cache: 'no-cache' });
     if (!pythonResponse.ok) throw new Error('Could not load the browser Copilot bridge. Refresh to retry.');
     const pythonBridge = new Uint8Array(await pythonResponse.arrayBuffer());
-    const bridge = installBrowserBridge(window, document);
     window.__BARGS = ['--disable-autoexec', '--python', '/copilot_bridge.py'];
     await import('./assets/index-H44TIe2s.js');
     // Use the port's download save path on every browser. This keeps Save

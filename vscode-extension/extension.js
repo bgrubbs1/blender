@@ -1,7 +1,7 @@
 // Usage: run "Blender: Open Browser Editor", launch Blender, then choose Connect Copilot.
 const vscode = require('vscode');
 const APP_ORIGIN = 'https://bgrubbs1.github.io';
-const APP_URL = `${APP_ORIGIN}/blender/native/?editor=0.2.0`;
+const APP_URL = `${APP_ORIGIN}/blender/native/?editor=0.2.1`;
 let panel, channel, connected = false;
 const pending = new Map();
 
@@ -65,7 +65,9 @@ function activate(context) {
     const message = event.data;
     if (event.source === frame.contentWindow) {
       if (event.origin !== '${APP_ORIGIN}') return;
-      if (message?.type === 'blender-browser-status' && Object.hasOwn(states, message.state)) {
+      if (message?.type === 'blender-bridge-ready') {
+        frame.contentWindow.postMessage({ type: 'blender-bridge-hello', channel }, '${APP_ORIGIN}');
+      } else if (message?.type === 'blender-browser-status' && Object.hasOwn(states, message.state)) {
         document.getElementById('status').textContent = states[message.state];
       } else if (message?.channel === channel && message.type === 'blender-bridge-connection') {
         document.getElementById('status').textContent = message.connected ? 'Copilot connected to browser Blender' : 'Copilot disconnected';

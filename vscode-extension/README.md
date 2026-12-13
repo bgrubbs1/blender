@@ -1,6 +1,6 @@
 # Browser Blender with personal Copilot — experimental
 
-Version 0.2.0 adds official VS Code language model tools for the browser-native
+Version 0.2.1 adds official VS Code language model tools for the browser-native
 Blender instance. Live integration verification is in progress; the current
 record is `validation.json`. Blender executes locally in the browser through
 WebAssembly and WebGPU. The existing personal Codespace hosts the editor and
@@ -8,8 +8,8 @@ its official Copilot extension; no desktop Blender or VS Code install is needed.
 
 ## Start
 
-Install this repository's `blender-browser-editor-0.2.0.vsix` in the existing
-personal Codespace with `code --install-extension /tmp/blender-browser-editor-0.2.0.vsix`.
+Install this repository's `blender-browser-editor-0.2.1.vsix` in the existing
+personal Codespace with `code --install-extension /tmp/blender-browser-editor-0.2.1.vsix`.
 Reload the editor when prompted. Run **Blender: Open Browser Editor**, choose
 **Launch Blender**, then **Connect Copilot** in Blender's bottom bar. **Show
 Copilot** opens the real editor Chat pane. Use a current desktop Chromium browser

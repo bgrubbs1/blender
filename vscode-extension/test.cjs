@@ -43,7 +43,7 @@ vm.runInNewContext(script, {
   document: { getElementById: id => elements[id] }, window: { addEventListener: (_type, handler) => { windowReceive = handler; } },
   acquireVsCodeApi: () => ({ postMessage: message => forwarded.push(message) }),
 });
-assert.equal(elements.blender.src, 'https://bgrubbs1.github.io/blender/native/?editor=0.2.0');
+assert.equal(elements.blender.src, 'https://bgrubbs1.github.io/blender/native/?editor=0.2.1');
 elements.blender.onload(); assert.equal(childMessages[0][1], 'https://bgrubbs1.github.io');
 const event = { origin: 'https://bgrubbs1.github.io', source, data: { type: 'blender-bridge-connection', channel, connected: true } };
 windowReceive({ ...event, origin: 'https://other.test' });

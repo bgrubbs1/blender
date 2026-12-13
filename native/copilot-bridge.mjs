@@ -73,6 +73,7 @@ export function installBrowserBridge(win, doc) {
       if (peer && (peer.channel !== message.channel || peer.origin !== event.origin)) return;
       peer = { channel: message.channel, origin: event.origin };
       button.disabled = !ready || halted;
+      if (ready && !connected) status.textContent = 'Choose Connect Copilot to enable scene tools.';
       connection();
       return;
     }
@@ -104,6 +105,9 @@ export function installBrowserBridge(win, doc) {
     serial = serial.then(run, run);
   });
 
+  // A module with top-level await may finish after iframe.onload. Ask for
+  // the pinned handshake once listening, and again when Python is ready.
+  if (win.parent !== win) win.parent.postMessage({ type: 'blender-bridge-ready' }, '*');
   return { start(runtime) {
     module = runtime;
     const deadline = Date.now() + 30000;
@@ -112,6 +116,7 @@ export function installBrowserBridge(win, doc) {
         const marker = JSON.parse(module.FS.readFile(`${QUEUE}/ready.json`, { encoding: 'utf8' }));
         if (marker.ready) {
           clearInterval(timer); ready = true; button.disabled = !peer; connection();
+          if (win.parent !== win) win.parent.postMessage({ type: 'blender-bridge-ready' }, '*');
         }
       } catch { /* Python creates the marker after startup. */ }
       if (!ready && Date.now() >= deadline) {
