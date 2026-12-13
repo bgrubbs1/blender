@@ -1,7 +1,7 @@
 {
   "date": "2026-12-12",
-  "version": "0.2.0",
-  "status": "live_verification_in_progress",
+  "version": "0.2.2",
+  "status": "control_and_save_reopen_passed_viewport_capture_retest_pending",
   "local_checks": "syntax, six tools, connection/origin checks, image response, overwrite guards and disabled project scripts passed",
   "previous_0_1_4": {
     "date": "2026-12-12",
@@ -41,5 +41,16 @@
       "vscode-coi=on": "webviews refused to load",
       "vscode-coi=3": "webview works; isolated memory unavailable"
     }
+  },
+  "live_browser_0_2_1": {
+    "official_copilot_scene_inspection": "passed; Blender 5.3.0 Alpha, Cube, Light, Camera",
+    "python_scene_control": "passed; created bright red Browser_Copilot_Test sphere",
+    "save": "copilot-browser-roundtrip-20261212-2323.blend",
+    "sha256": "0a20a364a8fb5c398dfea2c23f1b15725e0f0d5be377f0c85795a202f4be1293",
+    "mutation": "X = 9 verified by scene inspection",
+    "reopen": "X = 2 restored; SHA-256 matched",
+    "original_objects": "preserved",
+    "viewport_capture": "uniform canvas; GPU readback implementation being tested",
+    "context_sensitive_operator": "view_selected required UI context; recovered by direct view properties"
   }
 }

@@ -7,6 +7,13 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 page = root / 'index.html'
 startup = root / 'bootstrap.js'
+caller = root / 'copilot-bridge.mjs'
+module = caller.read_text()
+version = hashlib.sha256((root / 'gpu-capture.mjs').read_bytes()).hexdigest()[:16]
+module, count = re.subn(r'\./gpu-capture\.mjs(?:\?v=[a-f0-9]+)?', f'./gpu-capture.mjs?v={version}', module)
+if count != 1:
+    raise ValueError(f'Expected one gpu-capture.mjs reference, found {count}')
+caller.write_text(module)
 script = startup.read_text()
 for name in ('copilot-bridge.mjs', 'copilot_bridge.py'):
     version = hashlib.sha256((root / name).read_bytes()).hexdigest()[:16]

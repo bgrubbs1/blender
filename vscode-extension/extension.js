@@ -1,7 +1,7 @@
 // Usage: run "Blender: Open Browser Editor", launch Blender, then choose Connect Copilot.
 const vscode = require('vscode');
 const APP_ORIGIN = 'https://bgrubbs1.github.io';
-const APP_URL = `${APP_ORIGIN}/blender/native/?editor=0.2.1`;
+const APP_URL = `${APP_ORIGIN}/blender/native/?editor=0.2.2`;
 let panel, channel, connected = false;
 const pending = new Map();
 

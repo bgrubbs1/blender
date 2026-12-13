@@ -1,9 +1,11 @@
 // Usage: installBrowserBridge(window, document), then .start(Module) at runtime startup.
+import { installGpuCapture } from './gpu-capture.mjs?v=f8e3df8f73aca643';
 const ORIGIN = /^https:\/\/[a-z0-9]+\.assets\.github\.dev$/;
 const OPERATIONS = new Set(['inspect', 'screenshot', 'python', 'projects', 'save', 'open']);
 const QUEUE = '/tmp/copilot-browser';
 
 export function installBrowserBridge(win, doc) {
+  const gpuCapture = installGpuCapture(win, doc.getElementById('canvas'));
   const button = doc.getElementById('connect-copilot');
   const status = doc.getElementById('file-status');
   let module, peer, ready = false, connected = false, halted = false, queued = 0;
@@ -52,9 +54,10 @@ export function installBrowserBridge(win, doc) {
     });
   }
 
-  async function screenshot() {
-    await new Promise(resolve => setTimeout(resolve, 150));
-    const source = doc.getElementById('canvas');
+  function screenshot(frame) {
+    const source = doc.createElement('canvas');
+    source.width = frame.width; source.height = frame.height;
+    source.getContext('2d').putImageData(new win.ImageData(frame.data, frame.width, frame.height), 0, 0);
     const canvas = doc.createElement('canvas');
     const ratio = Math.min(1, 1280 / source.width, 900 / source.height);
     canvas.width = Math.max(1, Math.round(source.width * ratio));
@@ -84,8 +87,12 @@ export function installBrowserBridge(win, doc) {
         if (!connected || !ready || halted) throw new Error('Launch Blender and choose Connect Copilot in its bottom bar first.');
         if (!OPERATIONS.has(message.operation)) throw new Error('Unknown browser Blender operation.');
         if (JSON.stringify(message.input || {}).length > 20000) throw new Error('Tool input is too large.');
-        const result = await rpc(message.id, message.operation, message.input || {});
-        if (message.operation === 'screenshot') result.image = await screenshot();
+        const frame = message.operation === 'screenshot' ? gpuCapture.capture() : undefined;
+        frame?.catch(() => {});
+        let result;
+        try { result = await rpc(message.id, message.operation, message.input || {}); }
+        catch (error) { gpuCapture.cancel(error); throw error; }
+        if (frame) result.image = screenshot(await frame);
         if (message.operation === 'save' || message.operation === 'open') {
           const bytes = module.FS.readFile(result.path);
           result.bytes = bytes.length;

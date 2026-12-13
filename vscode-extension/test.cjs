@@ -43,7 +43,7 @@ vm.runInNewContext(script, {
   document: { getElementById: id => elements[id] }, window: { addEventListener: (_type, handler) => { windowReceive = handler; } },
   acquireVsCodeApi: () => ({ postMessage: message => forwarded.push(message) }),
 });
-assert.equal(elements.blender.src, 'https://bgrubbs1.github.io/blender/native/?editor=0.2.1');
+assert.equal(elements.blender.src, 'https://bgrubbs1.github.io/blender/native/?editor=0.2.2');
 elements.blender.onload(); assert.equal(childMessages[0][1], 'https://bgrubbs1.github.io');
 const event = { origin: 'https://bgrubbs1.github.io', source, data: { type: 'blender-bridge-connection', channel, connected: true } };
 windowReceive({ ...event, origin: 'https://other.test' });
@@ -51,8 +51,10 @@ windowReceive({ ...event, source: {} });
 windowReceive({ ...event, data: { ...event.data, channel: 'wrong' } });
 assert.equal(forwarded.length, 0);
 windowReceive(event); assert.equal(forwarded.length, 1);
+windowReceive({ ...event, data: { type: 'blender-bridge-ready' } });
+assert.equal(childMessages.at(-1)[0].type, 'blender-bridge-hello');
 windowReceive({ data: { type: 'blender-call', channel, id: 'test' }, source: null });
-assert.equal(childMessages.length, 2);
+assert.equal(childMessages.length, 3);
 (async () => {
   const inspect = tools.get('browser_blender_inspect');
   await assert.rejects(inspect.invoke({ input: {} }), /Connect Copilot/);

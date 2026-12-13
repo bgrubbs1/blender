@@ -2,7 +2,7 @@
   "name": "blender-browser-editor",
   "displayName": "Blender Browser Editor",
   "description": "Open browser-native Blender inside the repository editor.",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "publisher": "bgrubbs1",
   "license": "GPL-2.0-or-later",
   "engines": {
@@ -68,7 +68,7 @@
         "toolReferenceName": "browserBlenderPython",
         "displayName": "Run Browser Blender Python",
         "userDescription": "Run Browser Blender Python",
-        "modelDescription": "Execute approved Python with bpy in the actual connected browser Blender scene. Set result to a small JSON value to return data, and print for output. Code runs in browser Blender, not the Codespace terminal. Inspect and visually check changes afterward.",
+        "modelDescription": "Execute approved Python with bpy in the actual connected browser Blender scene. Set result to a small JSON value to return data, and print for output. Code runs in browser Blender, not the Codespace terminal. Runs from a Blender timer: context-sensitive operators require bpy.context.temp_override with a suitable window, area and region. Prefer direct bpy data properties. Inspect and visually check changes afterward.",
         "canBeReferencedInPrompt": true,
         "icon": "$(preview)",
         "when": "blenderBrowser.connected",

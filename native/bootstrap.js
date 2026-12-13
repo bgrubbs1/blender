@@ -1,4 +1,4 @@
-import { installBrowserBridge } from './copilot-bridge.mjs?v=78809677034796c5';
+import { installBrowserBridge } from './copilot-bridge.mjs?v=d3506e3ed6d24185';
 // Usage: serve this directory over HTTPS, or http://localhost for development.
 // The worker provides the strict isolation required by WASM threads on Pages.
 const status = document.getElementById('splash-status');

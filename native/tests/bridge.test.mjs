@@ -6,7 +6,7 @@ const button = { disabled: true }, status = {};
 let receive;
 const parent = { postMessage: (data, origin) => replies.push({ data, origin }) };
 const win = { parent, addEventListener: (_type, handler) => { receive = handler; } };
-const doc = { getElementById: id => id === 'connect-copilot' ? button : status };
+const doc = { getElementById: id => id === 'canvas' ? null : id === 'connect-copilot' ? button : status };
 const FS = {
   readFile(path) { if (!files.has(path)) { const error = new Error('missing'); error.errno = 44; throw error; } return files.get(path); },
   writeFile: (path, value) => files.set(path, value), unlink: path => files.delete(path),
@@ -21,9 +21,10 @@ const channel = crypto.randomUUID(), origin = 'https://abc123.assets.github.dev'
 const hello = { source: parent, origin, data: { type: 'blender-bridge-hello', channel } };
 receive({ ...hello, origin: 'https://attacker.test' }); assert.equal(replies.length, initialReplies);
 receive({ ...hello, source: {} }); assert.equal(replies.length, initialReplies);
-receive(hello);
 files.set('/tmp/copilot-browser/ready.json', '{"ready":true}'); bridge.start({ FS });
-await new Promise(resolve => setTimeout(resolve, 130)); assert.equal(button.disabled, false);
+await new Promise(resolve => setTimeout(resolve, 130)); assert.equal(button.disabled, true);
+assert.equal(replies.at(-1).data.type, 'blender-bridge-ready');
+receive(hello); assert.equal(button.disabled, false);
 button.onclick(); assert.equal(replies.at(-1).data.connected, true); assert.equal(replies.at(-1).origin, origin);
 const message = { ...hello, data: { type: 'blender-call', channel, id: crypto.randomUUID(), operation: 'inspect', input: {} } };
 receive({ ...message, data: { ...message.data, channel: 'wrong' } });
