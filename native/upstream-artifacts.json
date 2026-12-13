@@ -8,7 +8,7 @@
   "files": {
     ".gitattributes": "2bf97dcf57edfad2fe762c657b4d0daab1fcc2579c21b1be693614414206e20a",
     "COPYING": "f2703dec1b0118070caabd3302e21738c00211b0cc3260dbeb1168d6eda726b7",
-    "README.md": "b64fd88847ca086e10c984efb9d190ce3b0221a03e3e0223b8d4ce46590e612b",
+    "README.md": "ed62c4344e8ce6a7b16d21bed59be720685aa7c46d2d3905145880a252ca4b49",
     "assets/index-C7fpELON.css": "7702141499b313d1c4defe3f9db2ae62b6b62ae76443f5f718e8ccb8ba156fd2",
     "assets/index-H44TIe2s.js": "21499c7bacbfe10c736f699f5349d6b3ce85b6424ce063ad5de26256bab15acf",
     "assets.tar.zst": "4c96b863e9b908de23fd4a319aaeefed677d2653069c36c0bf07f506720f1c18",
@@ -31,7 +31,7 @@
     "tests/startup.test.mjs": "e0ec32bc5778afba093153fc16f44444df3b305fc8bc89f8e44b83d86867b8d3",
     "tests/test_bridge.py": "50ef14f60b177df8d66d96304a9a3efcb11a7ddd8072ff15855532ff171d135c",
     "tools/prepare.py": "c5e3a9b6e7f8e73f2a2cc5bc9a99210b1a465bfbe8615c54a35eee4eb6e51d00",
-    "verification/mac-export-validation.json": "5ad31e49eea310ff5cf03bf7e899860e8a219c44669b4f9f6400656d6adffc84",
+    "verification/mac-export-validation.json": "06866aa6cd4c867129ec3594227a6157a473c0184feb9613a81369a255e81c43",
     "verification/safari-startup-20261213.json": "3dcf0357602cc8580f95f148b69f1e3652c70035f3d799068d758c7ecba45526",
     "wgsl-cache-gl.bin.zst": "2a01d78eeb7c28106329e4f45536d5b4ab28317be58f7252b1d7032f21ce56be",
     "wgsl-cache.json": "3c20f1fed6f51e89055cb20f9f9a86f481b35940ea73a2dae20f836283590f43"

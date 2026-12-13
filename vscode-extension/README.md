@@ -1,6 +1,6 @@
 # Browser Blender with personal Copilot — experimental
 
-Version 0.2.2 adds official VS Code language model tools for the browser-native
+Version 0.2.5 adds official VS Code language model tools for the browser-native
 Blender instance. The targeted browser workflow passed live verification on December 12, 2026;
 the current record is `validation.json`. Blender executes locally in the browser through
 WebAssembly and WebGPU. The existing personal Codespace hosts the editor and
@@ -11,8 +11,8 @@ its official Copilot extension; no desktop Blender or VS Code install is needed.
 In the existing personal Codespace's **browser terminal** (Bash), run:
 
 ```bash
-curl --fail --location --max-time 60 https://raw.githubusercontent.com/bgrubbs1/blender/refs/heads/codex/browser-editor/vscode-extension/blender-browser-editor-0.2.2.vsix --output /tmp/blender-browser-editor-0.2.2.vsix
-code --install-extension /tmp/blender-browser-editor-0.2.2.vsix
+curl --fail --location --max-time 60 https://raw.githubusercontent.com/bgrubbs1/blender/refs/heads/codex/browser-editor/vscode-extension/blender-browser-editor-0.2.5.vsix --output /tmp/blender-browser-editor-0.2.5.vsix
+code --install-extension /tmp/blender-browser-editor-0.2.5.vsix
 ```
 
 Reload the editor when prompted. Run **Blender: Open Browser Editor**, choose
@@ -26,14 +26,44 @@ Safari runs the standalone Blender page, renders and downloads PNGs, but its
 editor frame blocks the isolated shared memory required by this runtime. Use
 Chromium for the combined Blender/Copilot editor workflow. The extension cannot
 enable a browser capability that Safari does not provide in that frame.
-PNG downloads were verified on the standalone page in Chromium and Safari.
-The editor prepares the PNG and backup link, but an external download receipt
-has not been verified from the nested editor frame by the test browser.
+PNG downloads passed on the standalone page in Chromium and Safari. In the
+combined Chromium/Copilot editor, **Export PNG** now opens the editor's own
+**Images Preview**. Choose **Download** there to save on the Mac. The live
+check decoded and downloaded a real 192×108 PNG (15,828 bytes), then opened the
+file to verify the rendered cube. This route runs outside the nested app frame.
+Safari's combined editor still cannot start this threaded runtime; its footer
+now offers **Open standalone**, which passed startup and PNG download on the Mac.
+That separate Blender instance does not connect to the editor's Copilot tools.
 
 Render Result metadata is incomplete in this alpha port: `has_data` may be
 false and `size` may be 0x0 after rendering. **Export PNG** acquires the actual
 render buffer; inspect the PNG's dimensions instead of treating that metadata
 as proof of a failed render.
+
+## PNG downloads in the editor
+
+1. Render an image, then choose **Export PNG** in Blender's bottom bar.
+2. In the editor's **Images Preview**, choose **Download**. The file goes to
+   your device's downloads, not the repository.
+
+Exports use a read-only extension memory filesystem. The latest four PNGs are
+retained for the current editor session, at most 16 MB each; older previews can
+expire. Reloading the editor clears this memory. Standalone downloads allow up
+to 100 MB. Project images are not committed to GitHub or written into the
+Codespace checkout by this export route. Invoking the viewport tool still sends
+the separately approved canvas image to Copilot.
+
+This uses the current editor's Images Preview action, with a capability check.
+It is an internal workbench action, so future editor changes require retesting.
+If unavailable, the page reports the failure and keeps its direct PNG link;
+use the standalone page to download. No new package dependency is required.
+
+The implementation was checked against actual VS Code source, rather than
+repository titles: [image-preview action and arguments](https://github.com/microsoft/vscode/blob/c1c08d4bc39acf595a956a93846b9cd257d466af/src/vs/workbench/contrib/imageCarousel/browser/imageCarousel.contribution.ts),
+[host download handler](https://github.com/microsoft/vscode/blob/c1c08d4bc39acf595a956a93846b9cd257d466af/src/vs/workbench/browser/download.ts),
+and [frame isolation propagation](https://github.com/microsoft/vscode/blob/c1c08d4bc39acf595a956a93846b9cd257d466af/src/vs/base/common/network.ts).
+The `vscode-coi=3` query did not isolate the tested GitHub editor in Safari or
+propagate the flag to its webviews. No browser protection was disabled.
 
 ## Tools
 
@@ -83,8 +113,9 @@ The native and browser-canvas screenshot paths produced uniform images in the
 first test; the viewport tool now copies the rendered WebGPU frame before
 presentation. An initial `view_selected` context error was recovered through
 direct view properties. These checks do not establish complete desktop parity.
-The test browser cannot verify an external embedded download receipt or a local
-file reimport; the browser project-store roundtrip is verified.
+The external PNG download receipt is now verified in the combined Chromium
+editor. Local .blend reimport through that frame remains unverified; the browser
+project-store roundtrip is verified.
 
 ## Connection and customization
 
