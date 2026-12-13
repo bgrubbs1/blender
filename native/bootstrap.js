@@ -73,6 +73,27 @@ try {
     }, { once: true });
     const fileInput = document.getElementById('blend-upload');
     const fileStatus = document.getElementById('file-status');
+    const download = document.getElementById('download-blend');
+    let downloadUrl;
+    // Keep a real link after the native save hook. Embedded browsers may
+    // suppress its automatic click; a later user click can still get the file.
+    window.__blenderSaveDownload = path => {
+      try {
+        const module = window.Module;
+        const bytes = module.FS.readFile(path);
+        const nextUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
+        if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+        downloadUrl = nextUrl;
+        download.href = downloadUrl;
+        download.download = path.split('/').pop() || 'untitled.blend';
+        download.hidden = false;
+        fileStatus.textContent = 'Project ready to download.';
+        download.click();
+        module.FS.unlink(path);
+      } catch (error) {
+        fileStatus.textContent = `Download preparation failed: ${error.message}`;
+      }
+    };
     document.getElementById('open-blend').addEventListener('click', () => fileInput.click());
     fileInput.addEventListener('change', async () => {
       const file = fileInput.files[0];
