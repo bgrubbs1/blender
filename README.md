@@ -1,3 +1,5 @@
+**[Open browser-native Blender](https://bgrubbs1.github.io/blender/native/)** — experimental WebAssembly/WebGPU preview. [Web files and verification](https://github.com/bgrubbs1/blender/tree/codex/browser-native/native). Runs on the visitor's device; Copilot is not connected to this runtime. The desktop integration below is a separate optional variant.
+
 <!--
 Keep this document short & concise,
 linking to external resources instead of including content in-line.
