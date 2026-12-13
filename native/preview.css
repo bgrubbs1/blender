@@ -1,0 +1,3 @@
+/* Usage: adjust the startup page here; Blender draws its own interface. */
+body { font-family: system-ui, sans-serif; }
+.credit-badge { max-width: calc(100vw - 24px); flex-wrap: wrap; }

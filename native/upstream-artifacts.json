@@ -1,0 +1,22 @@
+{
+  "upstream": "https://github.com/HeyPuter/blender-wasm",
+  "release": "1.0.0",
+  "asset": "blender8-1.tar.gz",
+  "archive_sha256": "a2ea27d43657450d2fb3309f5e453bf103e35442e0281ccb362b5689555b4d91",
+  "build_harness_commit": "e73ddff77079dc96b2a7af6e7b843a7ecfbbb11a",
+  "blender_source_commit": "fe16888d9e1e5eee3070535a221dd9ae2d671a77",
+  "files": {
+    "blender.wasm.zst": "bc2ed3e8fbd5d20ea98f9f20eb3a1f773ef151ea5292f1fd64450826dfe07b1c",
+    "blender-browser-card-354898ad.png": "caa7f4addb8faea10049848e2604b0be2e45547a0b7fe14dfeebb85896ed0bd7",
+    "index.html": "28bad850ad90a22fdff38a81eb353ef9f0b09ca46d7038442f0f7eff638cb93a",
+    "blender.js": "c63af087c8b6c3ccad71343b4f4f25d9d4dbfdc404c37c7041bfb204065a07e0",
+    "wgsl-cache-gl.bin.zst": "2a01d78eeb7c28106329e4f45536d5b4ab28317be58f7252b1d7032f21ce56be",
+    "COPYING": "f2703dec1b0118070caabd3302e21738c00211b0cc3260dbeb1168d6eda726b7",
+    "manifest.json": "a91eda33b69ee4da7c93aae739874d8096ea4f413a1e966051d6ae81402040d8",
+    "wgsl-cache.json": "3c20f1fed6f51e89055cb20f9f9a86f481b35940ea73a2dae20f836283590f43",
+    "assets.tar.zst": "4c96b863e9b908de23fd4a319aaeefed677d2653069c36c0bf07f506720f1c18",
+    "favicon.svg": "bcf691dcf21e0c100949876979765f2eede19bee8bdb1895750a35f5362ad450",
+    "assets/index-H44TIe2s.js": "8c37a9d941376da9b774c344a81527f9f10a8c9d4ed359771c531378453daa12",
+    "assets/index-C7fpELON.css": "7702141499b313d1c4defe3f9db2ae62b6b62ae76443f5f718e8ccb8ba156fd2"
+  }
+}

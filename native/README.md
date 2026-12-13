@@ -1,0 +1,69 @@
+# Blender in your browser — experimental preview
+
+This preview executes Blender 5.3.0 Alpha as WebAssembly on the visitor's device,
+with a WebGPU graphics backend. GitHub Pages serves static files. It does not
+start a Codespace, stream a remote desktop, or require a Blender desktop install.
+
+Open `https://bgrubbs1.github.io/blender/native/` in a current desktop browser
+with hardware WebGPU. Allow the initial download, then choose **Launch Blender**.
+A mouse and keyboard are recommended. Phone compatibility is not established.
+
+## Files you can adjust
+
+| File | Purpose |
+| --- | --- |
+| `index.html`, `preview.css` | Startup page and presentation |
+| `bootstrap.js` | Browser checks and startup |
+| `coi-serviceworker.js` | Strict memory isolation for WebAssembly threads |
+| `assets/` | Upstream compiled loader and styles |
+| `blender.js`, `blender.wasm.zst` | Compiled Blender runtime |
+| `assets.tar.zst` | Python, Blender scripts, fonts, and startup resources |
+| `upstream-artifacts.json` | Download identity, source revisions, and checksums |
+
+Local check, with Python 3: `python3 -m http.server 8187 --bind 127.0.0.1`
+from the site root, then visit `http://localhost:8187/native/`.
+No special server headers are needed: the worker adds strict COOP/COEP inside
+this preview's URL scope. It does not relax browser security protections.
+
+## Saving and limits
+
+Use Blender's save command. Where direct folder access is unavailable, the
+upstream port downloads a `.blend` file. Browser storage can be cleared or
+evicted; keep downloaded project backups. This is an alpha port, not a promise
+of desktop feature parity. Large scenes, rendering, add-ons, file access,
+animation, and import/export need separate compatibility testing.
+
+Copilot is **not connected to this browser runtime**. The native MCP bridge in
+the other variants does not automatically control this WebAssembly build.
+This page does not include an AI client, telemetry, remote storage, or sign-in.
+
+## Upstream source and license
+
+Port by [HeyPuter/blender-wasm](https://github.com/HeyPuter/blender-wasm), using
+release `1.0.0`, asset `blender8-1.tar.gz` (uploaded October 20, 2026).
+The published build harness at
+[`e73ddff`](https://github.com/HeyPuter/blender-wasm/tree/e73ddff77079dc96b2a7af6e7b843a7ecfbbb11a)
+pins the Blender fork at
+[`fe16888`](https://github.com/HeyPuter/blender/tree/fe16888d9e1e5eee3070535a221dd9ae2d671a77).
+Follow that harness's Makefile and scripts to rebuild the runtime. The release
+reports build hash `b6031d3d41c3` at runtime; it does not match that source pin.
+This preview retains the upstream binary unchanged and records both identities.
+
+The port's GPL license is included as `COPYING`; Blender and bundled components
+retain their upstream licenses and notices. Changes here remove external fonts
+and analytics, retain upstream attribution, and add scoped Pages isolation.
+No Blender Foundation endorsement is implied.
+
+## Verification on December 12, 2026
+
+The preview was tested in a desktop browser using an Apple Metal WebGPU adapter,
+served from a plain Python HTTP server without special response headers:
+
+- Actual Blender interface loaded through the scoped isolation worker.
+- Moving the cube with normal Blender keys produced X = 2.0.
+- Python console created location keyframes at frames 1 and 24.
+- Saving and reopening `/opfs/home/browser-native-test.blend` restored the scene;
+  frame 1 evaluated to X = 2.0 and frame 24 to X = 4.0.
+
+Those checks cover the internal browser filesystem. Downloading/reimporting a
+project, phone support, complex rendering, and Copilot control remain unverified.
