@@ -60,7 +60,9 @@ Official personal Copilot inspected Blender, created a test sphere, saved a
 save with X=2 restored. Save and reopen SHA-256 matched. The file also survived a
 full browser/editor reload and reopened in a fresh runtime. Copilot received a
 real GPU-frame PNG and described Blender's actual interface. Original Cube,
-Light, and Camera objects were retained. The test used per-call approvals.
+Light, and Camera objects were retained. The test used per-call approvals. A fresh-chat prompt asking for the test
+object's X location selected the browser scene tool and returned 2 without
+requiring the prompt to name any tool.
 
 The native and browser-canvas screenshot paths produced uniform images in the
 first test; the viewport tool now copies the rendered WebGPU frame before

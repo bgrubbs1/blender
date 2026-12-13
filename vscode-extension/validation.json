@@ -73,12 +73,19 @@
     "sha256": "0a20a364a8fb5c398dfea2c23f1b15725e0f0d5be377f0c85795a202f4be1293",
     "gpu_viewport_image": "passed; Copilot described visible viewport grid, axes, selected object, cube, Python Console, Outliner and Properties",
     "original_scene_objects": "Cube, Light and Camera preserved",
-    "tool_approvals": "Allow Once; no persistent Always Allow grants"
+    "tool_approvals": "Allow Once; no persistent Always Allow grants",
+    "ordinary_prompt_routing": "passed in a fresh chat without tool names: asking for Browser_Copilot_Test X selected the browser scene tool and returned 2"
   },
   "limits": [
     "Experimental alpha port; full desktop parity and all Blender features are not established.",
     "Embedded external-download receipt and local-file reimport are not verified by this test browser; browser project-store save, reload and reopen are verified.",
     "Other editor hosts, mobile devices, large scenes and complex rendering need separate compatibility testing.",
     "Context-sensitive bpy operators require an explicit window, area and region override. Cancellation does not forcibly interrupt running Python."
-  ]
+  ],
+  "copilot_instructions": {
+    "source_branch": "browser scene rules included",
+    "default_web_app": "browser tools preferred when connected; legacy native variant explicitly scoped",
+    "web_copilot": "browser tools preferred when connected; legacy native variant explicitly scoped",
+    "active_workspace": "clean instruction file synchronized to browser rules; unrelated pending work preserved"
+  }
 }
