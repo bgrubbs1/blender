@@ -10,10 +10,10 @@ Blender and draws its native interface.
 
 **[Open Blender](https://bgrubbs1.github.io/blender/native/)** ·
 **[Preview guide and limits](https://github.com/bgrubbs1/blender/blob/site-pages/native/README.md)** ·
-**[Editable web files](https://github.com/bgrubbs1/blender/tree/codex/browser-native/native)**
+**[Editable web files](https://github.com/bgrubbs1/blender/tree/codex/browser-editor/native)**
 
 Use a current desktop browser with hardware WebGPU, a mouse, and a keyboard.
-After the initial download, choose **Launch Blender**. No Codespace or desktop
+After the initial download, choose **Launch Blender**. Blender opens in its native **Scripting** workspace, with the viewport and Python console on the left, text editor in the center, and properties on the right. No Codespace or desktop
 installation is needed for this preview. Mobile support is unverified.
 
 ## Open, edit, save
@@ -49,7 +49,7 @@ all add-ons, mobile clients, and every import/export format are not established.
 
 ## Adjust the website
 
-The web files are in [`native/` on `codex/browser-native`](https://github.com/bgrubbs1/blender/tree/codex/browser-native/native):
+The web files are in [`native/` on `codex/browser-native`](https://github.com/bgrubbs1/blender/tree/codex/browser-editor/native):
 `index.html` and `preview.css` control presentation; `bootstrap.js` controls
 startup and project file handling. The scoped service worker enables strict
 memory isolation needed by WebAssembly threads on Pages. Upstream engine files,
