@@ -1,4 +1,11 @@
 // Usage: installStartupMonitor(window, document, { onReady, onError }).attach(Module).
+export function withMemoryDeadline(win, promise) {
+  return new Promise((resolve, reject) => {
+    const timer = win.setTimeout(() => reject(new Error('Browser memory setup timed out. Reload Blender to retry.')), 15000);
+    Promise.resolve(promise).then(value => { win.clearTimeout(timer); resolve(value); }, error => { win.clearTimeout(timer); reject(error); });
+  });
+}
+
 export async function checkRuntimeSupport(win) {
   if (typeof win.WebAssembly?.Suspending !== 'function' || typeof win.WebAssembly?.promising !== 'function') {
     throw new Error('This Blender build requires WebAssembly Promise Integration. Update to Safari/iOS 27 or a current desktop Chrome or Edge browser.');

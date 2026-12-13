@@ -1,6 +1,13 @@
 // Usage: node native/tests/startup.test.mjs
 import assert from 'node:assert/strict';
-import { checkRuntimeSupport, installStartupMonitor } from '../startup.mjs';
+import { checkRuntimeSupport, installStartupMonitor, withMemoryDeadline } from '../startup.mjs';
+
+let memoryTimeout, memoryCleared = false;
+const memoryClock = { setTimeout(fn, ms) { assert.equal(ms, 15000); memoryTimeout = fn; return 7; }, clearTimeout(id) { assert.equal(id, 7); memoryCleared = true; } };
+assert.equal(await withMemoryDeadline(memoryClock, Promise.resolve('isolated')), 'isolated');
+assert.equal(memoryCleared, true);
+const stalled = withMemoryDeadline(memoryClock, new Promise(() => {}));
+memoryTimeout(); await assert.rejects(stalled, /memory setup timed out/);
 
 const capable = { WebAssembly: { Suspending() {}, promising() {} }, SharedArrayBuffer, navigator: { gpu: { async requestAdapter() { return {}; } } } };
 await checkRuntimeSupport(capable);
