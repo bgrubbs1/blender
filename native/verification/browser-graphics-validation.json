@@ -49,9 +49,16 @@
         "openvdb",
         "webp"
       ],
-      "eevee": "Black canvas during render test; completion not established",
-      "deployed": false
-    }
+      "eevee": "Failed with WebGPU validation errors in scripted render; not deployed",
+      "deployed": false,
+      "scripted_save_reopen": "Passed: saved cube X=3, changed X=9, reopened and asserted X=3",
+      "observed_errors": [
+        "rg16unorm is not a valid GPUTextureFormat in this Firefox",
+        "WriteOnly storage access to R16Float is not supported",
+        "StorageBuffers in vertex/fragment stage: limit 9, count 10"
+      ]
+    },
+    "next_backend_requirement": "Supported texture format fallbacks and storage binding layout within Firefox device limits, with rendering and file regressions before replacement"
   },
   "phones": "Physical phone not available for this test; no universal browser or desktop feature-parity claim",
   "personal_copilot_editor": {
