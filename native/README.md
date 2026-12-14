@@ -24,6 +24,7 @@ tabs. This startup layout was visually checked in the browser on December 12,
 | `copilot-bridge.mjs` | Per-session editor connection and tool queue |
 | `copilot_bridge.py` | Scene inspection, approved bpy code, and named project operations |
 | `gpu-capture.mjs` | Capture rendered WebGPU pixels for Copilot |
+| `shader-compat.mjs` | Preserve scalar boolean shader types through WebKit's Metal compiler |
 | `assets/` | Upstream compiled loader and styles |
 | `blender.js`, `blender.wasm.zst` | Compiled Blender runtime |
 | `assets.tar.zst` | Python, Blender scripts, fonts, and startup resources |
@@ -125,6 +126,26 @@ loaded on demand. Smaller startup memory does not establish iPhone stability.
 Safari can still hit engine/device limits while compiling or rendering this
 experimental build. GitHub editor frame isolation is a separate requirement;
 cached files do not change the parent editor's response headers.
+
+## Browser graphics compatibility
+
+The WebKit Metal compiler can reject EEVEE shaders when a boolean `select`
+operand includes a bitwise boolean expression. `shader-compat.mjs` makes the
+two selected values explicitly `bool` only when their scalar boolean types
+can be established. Numeric, vector and unresolved expressions retain their
+original source. This preserves the operation and rendering features; it does
+not switch render engines or reduce scene quality. A Mac Safari 27.2 local
+test completed a 96×96 EEVEE render and exported a valid PNG with no captured
+WebGPU errors. Hosted results are recorded separately in
+[graphics verification](verification/browser-graphics-validation.json).
+
+Firefox's duplicate viewport geometry remains unresolved in this build.
+The full native WebGPU build from
+[GGlukyy/blender-wasm](https://github.com/GGlukyy/blender-wasm) drew the default
+cube and grid correctly in a local Firefox comparison, but its EEVEE test
+stalled on a black canvas. It has not replaced this runtime. Its smaller mobile
+build also excludes features and is not used as a substitute. Neither that
+comparison nor desktop responsive testing establishes physical phone support.
 
 Research: the upstream [async asset-provider hooks](https://github.com/HeyPuter/blender-wasm/blob/master/demo/provider-fs.js)
 already await file reads, allowing resources to load on demand. The upstream
