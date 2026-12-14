@@ -1,0 +1,21 @@
+{
+  "status": "staged; waiting for owner approval of Microsoft server license",
+  "official_server_commit": "c1c08d4bc39acf595a956a93846b9cd257d466af",
+  "official_server_version": "1.150.0",
+  "download_sha256": "2de13314c40975cefd8545c0a5fe1180839576837524eb87d7ce67af0eca7e83",
+  "download_integrity": "passed on the existing personal Codespace",
+  "web_client_present": true,
+  "header_preloader_sha256": "36161a2ec84da7467916573723172a08f98373a222740376dbdba1fbe1191b24",
+  "header_regression": "passed: COOP, COEP, CORP, 403 denial, CSP, cookies, body, raw header arrays and repeated installation",
+  "existing_remote_only_server_has_web_client": false,
+  "candidate_port_listening": false,
+  "license_gate": "To accept the license terms, start the server with --accept-server-license-terms",
+  "license_url": "https://aka.ms/vscode-server-license",
+  "accepted_license": false,
+  "authentication": "connection token configured; not displayed, committed or copied to another host",
+  "server_state": "isolated temporary directory outside the Git checkout",
+  "desktop_blender_installed": false,
+  "safari_candidate_runtime": "not tested; server has not started",
+  "copilot_candidate_runtime": "not tested; server has not started",
+  "existing_working_editor": "retained; no deployment switch made"
+}

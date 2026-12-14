@@ -15,6 +15,18 @@ This is a candidate, not a verified replacement for the working combined
 Chromium editor. Full Safari startup, personal Copilot authentication, scene
 tools, and downloads still require a live test of this separate endpoint.
 
+## Current startup gate
+
+The pinned vendor archive has been downloaded, SHA-256 checked, and extracted
+inside the existing personal Codespace. The web client is present. An
+initial launch retained connection-token authentication and bound to loopback
+only, with no license-acceptance flag. It stopped before listening and reported:
+
+> To accept the license terms, start the server with --accept-server-license-terms
+
+License acceptance is pending Bradley's approval. The candidate has not replaced
+the working browser editor. `verification.json` records the exact current scope.
+
 ## Verified prerequisites
 
 - The existing Codespace contains the remote-only server, without its web UI.
