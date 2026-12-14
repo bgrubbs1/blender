@@ -1,8 +1,10 @@
 import { installBrowserBridge } from './copilot-bridge.mjs?v=ea2ebc997224002f';
 import { checkRuntimeSupport, installStartupMonitor, withMemoryDeadline } from './startup.mjs?v=40c995d1a747a7b3';
+import { installShaderCompat } from './shader-compat.mjs?v=ae87c10314cb0b0d';
 // Usage: serve this directory over HTTPS, or http://localhost for development.
 // The worker provides the strict isolation required by WASM threads on Pages.
 const status = document.getElementById('splash-status');
+installShaderCompat(window);
 // Reserve the toolbar's real wrapped height, including mobile safe-area space.
 new ResizeObserver(entries => {
   document.body.style.setProperty('--toolbar-height', `${Math.ceil(entries[0].target.getBoundingClientRect().height)}px`);
