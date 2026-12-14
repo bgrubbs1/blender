@@ -8,7 +8,7 @@
   "files": {
     ".gitattributes": "155da4449507be1fd4f8807b54bf4ce52f58148a868959777b34ea7b40038d17",
     "COPYING": "f2703dec1b0118070caabd3302e21738c00211b0cc3260dbeb1168d6eda726b7",
-    "README.md": "0fe28b2cf02ee955ea4da150f8ff3bb9cf933d52b417a71d1adb8a1e77b42681",
+    "README.md": "89cd2f16dca05477475a99aace490305caa57c4c4541db8261e40a17fadb1117",
     "asset-loader.mjs": "e3840fa297ea20cdc66c1efbd5cafef0d6e091f79022b29b37b5d8357086b54b",
     "assets/index-C7fpELON.css": "7702141499b313d1c4defe3f9db2ae62b6b62ae76443f5f718e8ccb8ba156fd2",
     "assets/index-H44TIe2s.js": "45b34d671f540f4ec31b610a19a1174c4c6a7cd32a00dd1f913119d539e9de67",
@@ -85,6 +85,7 @@
     "tests/test_runtime_pack.py": "e9fe040a68a209f0d72534f78d2ba9409351cfa9815acde7c37903f79d7abb8d",
     "tools/pack_runtime.py": "62f8e627b7032c96995d12d3437b5046ec4282e71d33c3811c277a04bd8fb51b",
     "tools/prepare.py": "0846e206225436f847ca855ab53e7d36a56f0f6c7f72372bfd6cc745b322c48f",
+    "verification/chunk-cache-validation.json": "cec327aa517bcf3f7676cce4a2120866cb3e5a2ac6d974cddee0e968731890e1",
     "verification/mac-export-validation.json": "06866aa6cd4c867129ec3594227a6157a473c0184feb9613a81369a255e81c43",
     "verification/safari-startup-20261213.json": "3dcf0357602cc8580f95f148b69f1e3652c70035f3d799068d758c7ecba45526",
     "wgsl-cache-gl.bin.zst": "2a01d78eeb7c28106329e4f45536d5b4ab28317be58f7252b1d7032f21ce56be",

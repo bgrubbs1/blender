@@ -131,6 +131,16 @@ The [WebKit iOS report](https://bugs.webkit.org/show_bug.cgi?id=314551)
 describes repeat crashes with large multithreaded modules; it is corroborating
 evidence, not a diagnosis of any particular phone.
 
+The [chunk-cache verification record](verification/chunk-cache-validation.json)
+records live GitHub Pages startup in Mac Safari and the personal Chromium
+Copilot editor, cached relaunches, actual PNG downloads, and the Copilot
+save/change/reopen/inspect/view roundtrip. Both PNGs decoded at 192×108 and passed
+CRC and RGBA scanline checks. Direct `open_mainfile` from Safari's Python console
+loaded the project, but subsequent keyboard/window input did not recover in the
+test; that path remains unresolved. The Copilot project tools completed their
+roundtrip. Neither these Mac tests nor chunk caching establish iPhone stability
+or fix Safari's non-isolated GitHub parent frames.
+
 The port's GPL license is included as `COPYING`; Blender and bundled components
 retain their upstream licenses and notices. Changes here remove external fonts
 and analytics, retain upstream attribution, and add scoped Pages isolation.
