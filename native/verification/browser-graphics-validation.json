@@ -1,0 +1,33 @@
+{
+  "scope": "Synthetic default scene; browser-only Blender; personal GitHub Pages deployment",
+  "implementation": "Explicit scalar boolean types for WebKit Metal select overload resolution",
+  "preservation": "Existing compiled runtime, render engines, scene settings and assets unchanged",
+  "local_safari": {
+    "version": "27.2",
+    "before": "Metal compiler reports ambiguous select overloads in three EEVEE shaders",
+    "after": "EEVEE render returned FINISHED; zero captured WebGPU errors",
+    "render_dimensions": [96, 96],
+    "png_bytes": 6179,
+    "png_crc_and_scanlines_valid": true,
+    "png_sha256": "cec6490fca1636ee9ff9581c693d415a0e91d13666182e7b8b18cc993cb2522d"
+  },
+  "hosted_safari": "Pending verification of this shader change on GitHub Pages",
+  "firefox": {
+    "version": "161.0.1",
+    "existing_runtime": "Duplicate viewport grid and geometry remain unresolved; intermittent worker startup failure also reproduced",
+    "rejected_hypotheses": [
+      "Matching Safari uniform-buffer alignment to Firefox did not reproduce the drawing defect",
+      "Larger initial heap and bounded Blender/OpenImageIO threads did not resolve the diagnostic startup failure"
+    ],
+    "alternate_full_build": {
+      "source": "https://github.com/GGlukyy/blender-wasm",
+      "artifacts": "https://github.com/GGlukyy/blender-pages/tree/5805986617c6e7b8f85532378a32ec7831a0adf0",
+      "variant": "blender-pc full build, Blender 5.3.1",
+      "viewport": "Single default cube and grid rendered correctly; Python console responded",
+      "compiled_flags_observed": ["cycles", "fluid", "codec_ffmpeg", "mod_oceansim", "mod_remesh", "openvdb", "webp"],
+      "eevee": "Black canvas during render test; completion not established",
+      "deployed": false
+    }
+  },
+  "phones": "Physical phone not available for this test; no universal browser or desktop feature-parity claim"
+}
