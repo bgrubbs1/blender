@@ -1,6 +1,6 @@
 {
   "verified_at_utc": "2026-12-14T01:28:42.525817+00:00",
-  "status": "local candidate verified; hosted checks pending",
+  "status": "hosted startup and Firefox/Copilot roundtrip verified; browser limitations remain",
   "hosting": "GitHub Pages static assets; browser execution; no desktop Blender install or application server",
   "runtime": {
     "initial_shared_heap_before_bytes": 1073741824,
@@ -35,8 +35,25 @@
     }
   },
   "local_safari": {
-    "startup": "passed on compact candidate",
-    "full_roundtrip": "not repeated on compact candidate"
+    "test_url": "http://127.0.0.1:8187/native/?compact-workbench=6546191",
+    "isolation": "explicit strict headers; same compact runtime as hosted site",
+    "startup": "passed",
+    "workbench_render": "96x96 FINISHED before and after reopen",
+    "save": "safari-compact-workbench.blend",
+    "saved_x": 3.0,
+    "changed_x_before_reopen": 9.0,
+    "reopened_x": 3.0,
+    "reopen_method": "timer-based open_mainfile; load_ui=False; use_scripts=False",
+    "png": {
+      "filename": "Render_Result-6.png",
+      "bytes": 7571,
+      "width": 96,
+      "height": 96,
+      "crc_valid": true,
+      "rgba_scanlines_valid": true,
+      "sha256": "b81ce44a1221ed526d9710c30ba697390085372de09ab23a7faa8aa9dd4eb08f"
+    },
+    "browser_cleanup": "created test tab closed; four original tabs preserved"
   },
   "limitations": [
     "Physical iPhone and Android not tested",
@@ -44,7 +61,8 @@
     "Experimental port does not establish all desktop Blender functions or add-ons",
     "WebGPU, JSPI and isolated shared memory remain required",
     "Safari in a non-isolated GitHub editor parent frame remains unsupported",
-    "Compact heap must still grow for larger workloads; browser and device limits apply"
+    "Compact heap must still grow for larger workloads; browser and device limits apply",
+    "Hosted Safari EEVEE command stalled; local Safari Workbench roundtrip passed, which does not establish hosted EEVEE support"
   ],
   "checks": {
     "javascript_tests": 10,
@@ -52,5 +70,63 @@
     "extension_tests": "passed six tools, origin/channel, approvals, images and disconnect",
     "local_server": "complete document and worker responses with strict isolation headers",
     "diff_check": "passed"
+  },
+  "runtime_source_commit": "6546191c0c5",
+  "tested_pages_commit": "ec82a46ab40e3a8168f9b909726eb44803baeddf",
+  "hosted_firefox": {
+    "startup": "passed",
+    "python_allocation_bytes": 314572800,
+    "eevee_render": "FINISHED",
+    "png": {
+      "filename": "Render_Result(3).png",
+      "bytes": 6179,
+      "width": 96,
+      "height": 96,
+      "crc_valid": true,
+      "rgba_scanlines_valid": true,
+      "sha256": "9173d172d0ea7201ce961fffdba10969af48280941d097e035934e8117fc0096"
+    },
+    "viewport": "duplicated grid and geometry remain"
+  },
+  "hosted_safari": {
+    "startup": "passed; native Scripting interface visibly rendered",
+    "save_and_eevee_render_command": "stalled without a completion receipt",
+    "reload": "subsequent reload remained at Preparing secure browser memory",
+    "recovery": "closed only the created test tab; preserved four original Safari tabs",
+    "full_roundtrip": "not passed"
+  },
+  "hosted_personal_copilot": {
+    "client": "official personal Copilot in existing Chromium browser editor, extension 0.2.5",
+    "startup": "passed after Developer: Reload Webviews",
+    "tools": [
+      "projects",
+      "inspect",
+      "python",
+      "save",
+      "open",
+      "view"
+    ],
+    "project": "compact-copilot-heap-test.blend",
+    "object": "Compact_Verification",
+    "saved_x": 2,
+    "changed_x": 9,
+    "reopened_x": 2,
+    "view": "actual Blender canvas image attached to Copilot",
+    "save_checksum_as_displayed": "18199615...f0e313f",
+    "repository_working_changes_preserved": 6,
+    "png_test": {
+      "render": "BLENDER_WORKBENCH 192x108 at 100%; completed",
+      "download": "Images Preview Download button; actual file retrieved",
+      "png": {
+        "filename": "Render_Result (4).png",
+        "bytes": 18197,
+        "width": 192,
+        "height": 108,
+        "crc_valid": true,
+        "rgba_scanlines_valid": true,
+        "sha256": "85ff4d153b4383ef010c5d3462a5af7e1c4b7ec114b3de96cc897d3d966dfc8b"
+      }
+    },
+    "toolbar_layout": "small 320x700 editor viewport observed; toolbar reserves space below app canvas"
   }
 }
