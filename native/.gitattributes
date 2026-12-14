@@ -1,2 +1,2 @@
-# Keep the upstream generated runtime byte-for-byte; its emitter adds spaces.
+# Preserve the generated runtime's emitted whitespace when applying small patches.
 blender.js -whitespace

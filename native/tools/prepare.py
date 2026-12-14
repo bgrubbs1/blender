@@ -15,6 +15,16 @@ if count != 1:
     raise ValueError(f'Expected one gpu-capture.mjs reference, found {count}')
 caller.write_text(module)
 script = startup.read_text()
+loader = root / 'assets/index-H44TIe2s.js'
+version = hashlib.sha256((root / 'asset-loader.mjs').read_bytes()).hexdigest()[:16]
+text, count = re.subn(r'\.\./asset-loader\.mjs(?:\?v=[a-f0-9]+)?', f'../asset-loader.mjs?v={version}', loader.read_text())
+if count != 1:
+    raise ValueError(f'Expected one asset-loader.mjs reference, found {count}')
+runtime_version = hashlib.sha256((root / 'blender.js').read_bytes()).hexdigest()[:16]
+text, count = re.subn(r'A.src="blender\.js(?:\?v=[a-f0-9]+)?"', f'A.src="blender.js?v={runtime_version}"', text)
+if count != 1:
+    raise ValueError(f'Expected one blender.js reference, found {count}')
+loader.write_text(text)
 for name in ('copilot-bridge.mjs', 'copilot_bridge.py', 'startup.mjs', 'assets/index-H44TIe2s.js'):
     version = hashlib.sha256((root / name).read_bytes()).hexdigest()[:16]
     script, count = re.subn(r'\./' + re.escape(name) + r'(?:\?v=[a-f0-9]+)?', f'./{name}?v={version}', script)
