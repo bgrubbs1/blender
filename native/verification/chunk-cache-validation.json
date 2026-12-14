@@ -1,0 +1,78 @@
+{
+  "verified_at_utc": "2026-12-14T00:49:01.219461+00:00",
+  "runtime_source_commit": "739b5f961bc",
+  "tested_pages_commit": "455fd299ce702d394b1ba30eb9321706a15027cf",
+  "hosting": "GitHub Pages; all runtime chunks same origin; no application server or desktop Blender install",
+  "packing": {
+    "wasm_before_bytes": 168639686,
+    "wasm_after_bytes": 126418517,
+    "only_removed_section": "custom name debug metadata",
+    "functional_sections_byte_identical": true,
+    "asset_files_verified_against_upstream": 2661,
+    "runtime_chunks": 49,
+    "maximum_decoded_chunk_bytes": 4194304,
+    "decoded_asset_lru_bytes": 8388608,
+    "preloaded_workers_before": 32,
+    "preloaded_workers_after": 8,
+    "minimum_shared_heap_bytes": 1073741824
+  },
+  "checks": {
+    "javascript_tests": "8 passed across loader, bridge, GPU capture, startup and isolation",
+    "python_tests": "4 passed, including all packed chunks and all asset contents",
+    "extension_tests": "six official tools and approval/origin/channel regressions passed",
+    "diff_check": "passed"
+  },
+  "safari": {
+    "host": "Mac",
+    "local_plain_http_startup": "passed on clean loopback origin",
+    "github_pages_startup": "passed; native interface rendered using Apple WebGPU",
+    "github_pages_second_startup": "32 disk hits, 0 runtime downloads before launch; interface rendered again",
+    "save": "Python save produced safari-chunks-20261213.blend in browser storage",
+    "console_reopen": "File title and saved cube position returned, but subsequent console keyboard input was unreliable; exact transform readback not established on this Safari path",
+    "png_download": {
+      "filename": "Render_Result-5.png",
+      "bytes": 15828,
+      "width": 192,
+      "height": 108,
+      "crc_valid": true,
+      "rgba_scanlines_valid": true,
+      "sha256": "d6664dea949094eb8b6c4fe87e6dc62d0e48b02c5aa965a85e4ae810f3deacdb"
+    }
+  },
+  "personal_copilot_editor": {
+    "client": "official personal GitHub Copilot in existing browser editor, Chromium",
+    "runtime_startup": "passed with new GitHub Pages chunks",
+    "approved_tools": [
+      "inspect",
+      "python",
+      "save",
+      "open",
+      "view"
+    ],
+    "preserved_before_reload": "pre-cache-update-20261213.blend",
+    "test_object": "Cache_Verification",
+    "saved_x": 2,
+    "deliberately_changed_x": 9,
+    "reopened_x_reported_by_completed_tool_run": 2,
+    "project": "cache-verification-20261213.blend",
+    "canvas_image_returned": true,
+    "render": "192x108 Workbench, rerendered after reopening",
+    "png_preview": "actual HTML image decoded at 192x108",
+    "png_download": {
+      "filename": "Render_Result (2).png",
+      "bytes": 18199,
+      "width": 192,
+      "height": 108,
+      "crc_valid": true,
+      "rgba_scanlines_valid": true,
+      "sha256": "5a2773bed8f5a4810176aa2a693a84224e6f3e7d8c0e74c2f3e2251b14af4892"
+    },
+    "approvals": "Allow Once per tool; no persistent auto-approval"
+  },
+  "limits": [
+    "No physical iPhone test was available; Safari iPhone crash is not claimed fixed.",
+    "Safari inside GitHub managed editor still lacks isolated parent-frame memory; chunk caching does not change those parent headers.",
+    "Blender upstream Python multiprocessing module is unavailable; experimental port limitations remain.",
+    "Separate experimental VS Code server license was not accepted and that server was not started."
+  ]
+}
