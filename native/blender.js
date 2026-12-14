@@ -1073,7 +1073,9 @@ var PThread = {
     }
   },
   initMainThread() {
-    var pthreadPoolSize = 32;
+    // Keep startup instantiations bounded on WebKit. The existing on-demand
+    // worker path below remains available when Blender needs more threads.
+    var pthreadPoolSize = 8;
     // Start loading up the Worker pool, if requested.
     while (pthreadPoolSize--) {
       PThread.allocateUnusedWorker();

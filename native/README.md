@@ -92,7 +92,44 @@ pins the Blender fork at
 [`fe16888`](https://github.com/HeyPuter/blender/tree/fe16888d9e1e5eee3070535a221dd9ae2d671a77).
 Follow that harness's Makefile and scripts to rebuild the runtime. The release
 reports build hash `b6031d3d41c3` at runtime; it does not match that source pin.
-This preview retains the upstream binary unchanged and records both identities.
+The packed runtime removes only the binary's custom `name` section (debug
+labels); all functional sections remain byte-for-byte identical. The upstream
+compressed binary remains here for provenance and repeatable packing.
+`runtime-manifest.json` records the original and stripped hashes. The generated
+JavaScript preloads eight workers instead of 32; its existing dynamic worker
+allocation remains enabled.
+
+## GitHub Pages chunk cache
+
+The runtime is served from this repository's Pages site. No application server,
+desktop installation or external asset CDN is required. `runtime/` contains
+49 independently gzip-compressed chunks, each representing at most 4 MiB of
+decoded data. `asset-loader.mjs` verifies SHA-256 before use, streams the WASM
+chunks into one compiled module, and loads Python/resources on demand from an
+indexed archive. It retains at most two decoded resource chunks (8 MiB), plus
+the file currently requested. Compressed chunks use the browser's CacheStorage;
+quota failure falls back to bounded downloads. Project saves remain in their
+existing storage and are not part of this runtime cache.
+
+Repack with `python3 native/tools/pack_runtime.py`, then refresh cache keys with
+`python3 native/tools/prepare.py`. The packer requires Python 3.14+ with
+`compression.zstd`. It does not recompile Blender or change executable sections.
+
+This reduces retained loader buffers and startup worker instantiations. It does
+not remove the binary's minimum 1 GiB shared heap or establish iPhone stability.
+Safari can still hit engine/device limits while compiling or rendering this
+experimental build. GitHub editor frame isolation is a separate requirement;
+cached files do not change the parent editor's response headers.
+
+Research: the upstream [async asset-provider hooks](https://github.com/HeyPuter/blender-wasm/blob/master/demo/provider-fs.js)
+already await file reads, allowing resources to load on demand. The upstream
+[Emscripten worker code](https://github.com/emscripten-core/emscripten/blob/main/src/lib/libpthread.js)
+has dynamic worker creation. Streaming compilation and native gzip decompression
+use [WebAssembly.compileStreaming](https://developer.mozilla.org/en-US/docs/WebAssembly/Reference/JavaScript_interface/compileStreaming_static)
+and [DecompressionStream](https://developer.mozilla.org/en-US/docs/Web/API/DecompressionStream).
+The [WebKit iOS report](https://bugs.webkit.org/show_bug.cgi?id=314551)
+describes repeat crashes with large multithreaded modules; it is corroborating
+evidence, not a diagnosis of any particular phone.
 
 The port's GPL license is included as `COPYING`; Blender and bundled components
 retain their upstream licenses and notices. Changes here remove external fonts

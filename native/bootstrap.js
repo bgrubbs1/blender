@@ -75,7 +75,7 @@ try {
     // used by this build. Select Blender's 4.3 parser profile; actual WebGPU
     // feature/limit queries and validation remain enabled in the driver.
     window.__CAPENV = { MESA_GL_VERSION_OVERRIDE: '4.3', MESA_GLSL_VERSION_OVERRIDE: '430' };
-    await import('./assets/index-H44TIe2s.js?v=21499c7bacbfe10c');
+    await import('./assets/index-H44TIe2s.js?v=45b34d671f540f4e');
     // Use the port's download save path on every browser. This keeps Save
     // usable without granting a web page persistent access to a local folder.
     // The upstream click handler creates Module before this listener runs.
