@@ -9,6 +9,49 @@ import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
 CHUNK_SIZE = 4 * 1024 * 1024
+INITIAL_MEMORY_BYTES = 256 * 1024 * 1024
+
+
+def encode_uint(value):
+    result = bytearray()
+    while value >= 128:
+        result.append((value & 127) | 128)
+        value >>= 7
+    result.append(value)
+    return bytes(result)
+
+
+def lower_initial_memory(wasm):
+    """Change this pinned release's startup reservation; retain its 4 GiB maximum."""
+    old = b'\x03env\x06memory\x02\x03\x80\x80\x01\x80\x80\x04'
+    new = b'\x03env\x06memory\x02\x03' + encode_uint(INITIAL_MEMORY_BYTES // 65536) + b'\x80\x80\x04'
+    result, offset, changed, stack_checked = bytearray(wasm[:8]), 8, False, False
+    while offset < len(wasm):
+        kind = wasm[offset]
+        size, start = uint(wasm, offset + 1)
+        payload = wasm[start:start + size]
+        if len(payload) != size:
+            raise ValueError('Truncated WASM section')
+        if kind == 2:
+            if payload.count(old) != 1:
+                raise ValueError('Expected the pinned shared memory import with a 4 GiB maximum')
+            payload = payload.replace(old, new)
+            changed = True
+        if kind == 6:
+            count, pos = uint(payload, 0)
+            if not count or payload[pos:pos + 3] != b'\x7f\x01\x41':
+                raise ValueError('Expected the pinned __stack_pointer initializer')
+            stack_top, _ = uint(payload, pos + 3)
+            if stack_top * 2 >= INITIAL_MEMORY_BYTES:
+                raise ValueError('Static data and stack need a larger startup reservation')
+            stack_checked = True
+        result.append(kind)
+        result.extend(encode_uint(len(payload)))
+        result.extend(payload)
+        offset = start + size
+    if not changed or not stack_checked:
+        raise ValueError('Pinned release memory layout not found')
+    return bytes(result)
 
 
 def uint(data, offset):
@@ -62,8 +105,9 @@ def pack(data, prefix):
 def main():
     (ROOT / 'runtime').mkdir(exist_ok=True)
     original = zstd.decompress((ROOT / 'blender.wasm.zst').read_bytes())
-    wasm, removed = strip_names(original)
+    wasm, removed = strip_names(lower_initial_memory(original))
     manifest = {'schema': 1, 'chunkSize': CHUNK_SIZE,
+                'initialMemoryBytes': INITIAL_MEMORY_BYTES, 'maximumMemoryBytes': 4294967296,
                 'wasm': {'size': len(wasm), 'sha256': hashlib.sha256(wasm).hexdigest(),
                          'upstreamSha256': hashlib.sha256(original).hexdigest(),
                          'removedCustomSections': removed, 'chunks': pack(wasm, 'wasm')}}

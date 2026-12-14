@@ -1,0 +1,56 @@
+{
+  "verified_at_utc": "2026-12-14T01:28:42.525817+00:00",
+  "status": "local candidate verified; hosted checks pending",
+  "hosting": "GitHub Pages static assets; browser execution; no desktop Blender install or application server",
+  "runtime": {
+    "initial_shared_heap_before_bytes": 1073741824,
+    "initial_shared_heap_after_bytes": 268435456,
+    "maximum_shared_heap_bytes": 4294967296,
+    "packed_wasm_bytes": 126418516,
+    "executable_instructions_and_data_unchanged": true,
+    "only_functional_section_change": "pinned shared-memory import minimum",
+    "debug_name_section_removed": true,
+    "bundled_asset_files": 2661,
+    "original_compressed_runtime_retained": true
+  },
+  "local_firefox": {
+    "version": "161.0.1",
+    "test_url": "http://127.0.0.1:8187/native/?memory-test=256",
+    "isolation": "explicit COOP/COEP/CORP headers on documents and dedicated-worker responses",
+    "startup": "passed",
+    "python_allocation_bytes": 314572800,
+    "save": "compact-memory-test.blend",
+    "reopen": "timer-based open_mainfile with load_ui=False, use_scripts=False",
+    "saved_frame_1_x": 2.0,
+    "changed_x_before_reopen": 9.0,
+    "reopened_frame_1_x": 2.0,
+    "reopened_frame_24_x": 5.0,
+    "eevee_render": "FINISHED",
+    "png": {
+      "filename": "Render_Result(2).png",
+      "bytes": 6081,
+      "width": 96,
+      "height": 96,
+      "sha256": "62a19cb6cb8b56ee1f6c52525723aa5f462611e1109d02da60575b5b0c6b3417"
+    }
+  },
+  "local_safari": {
+    "startup": "passed on compact candidate",
+    "full_roundtrip": "not repeated on compact candidate"
+  },
+  "limitations": [
+    "Physical iPhone and Android not tested",
+    "Firefox viewport shows duplicated grid and geometry in upstream alpha port",
+    "Experimental port does not establish all desktop Blender functions or add-ons",
+    "WebGPU, JSPI and isolated shared memory remain required",
+    "Safari in a non-isolated GitHub editor parent frame remains unsupported",
+    "Compact heap must still grow for larger workloads; browser and device limits apply"
+  ],
+  "checks": {
+    "javascript_tests": 10,
+    "python_tests": 5,
+    "extension_tests": "passed six tools, origin/channel, approvals, images and disconnect",
+    "local_server": "complete document and worker responses with strict isolation headers",
+    "diff_check": "passed"
+  }
+}
