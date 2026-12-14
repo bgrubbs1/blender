@@ -165,6 +165,15 @@ shortcut is suppressed only when the app canvas has focus, so quoted Python
 works without opening the browser search bar. Mac Firefox saved and reopened a
 two-keyframe animation, read back X=2 at frame 1 and X=5 at frame 24, allocated
 a 300 MiB Python buffer, and downloaded an EEVEE PNG using the smaller heap.
+The live Pages Firefox build also allocated 300 MiB and exported an EEVEE PNG.
+In the official personal Chromium Copilot editor, all six tool types ran, the
+saved sphere restored X=2 after an X=9 mutation, an actual canvas image returned
+to Copilot, and Images Preview downloaded a valid 192×108 Workbench PNG.
+On a local strict-header origin, Mac Safari rendered with Workbench, saved and
+reopened a project with X=3 restored after an X=9 mutation, and downloaded a
+96×96 PNG. Hosted Safari startup succeeded, but its combined save/EEVEE command
+stalled and its next reload stayed at memory preparation. This failure remains
+unresolved; the local Workbench pass does not establish hosted EEVEE support.
 The Firefox viewport still shows duplicated grid/geometry artifacts in this
 upstream alpha port. Missing browser APIs, unsupported add-ons and desktop-only
 features cannot be supplied by caching. No all-browser or full desktop parity
