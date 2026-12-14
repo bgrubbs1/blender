@@ -1201,7 +1201,7 @@ var PThread = {
         message = `Pthread ${ptrToString(worker.pthread_ptr)} sent an error!`;
       }
       err(`${message} ${e.filename}:${e.lineno}: ${e.message}`);
-      throw e;
+      throw new Error(`${message} ${e.filename}:${e.lineno}: ${e.message}`);
     };
     assert(wasmMemory instanceof WebAssembly.Memory, "wasmMemory should have been loaded by now");
     assert(wasmModule instanceof WebAssembly.Module, "wasmModule should have been loaded by now");

@@ -33,10 +33,10 @@ After editing web files, run `python3 native/tools/prepare.py` from the site
 root before publishing. It versions startup script/style URLs and refreshes
 checksums so browser caches cannot combine old startup code with the new page.
 
-Local check, with Python 3: `python3 -m http.server 8187 --bind 127.0.0.1`
-from the site root, then visit `http://localhost:8187/native/`.
-No special server headers are needed: the worker adds strict COOP/COEP inside
-this preview's URL scope. Document-Isolation-Policy also lets a supporting
+Local check, with Python 3: `python3 native/tools/serve.py` from the site
+root, then visit `http://127.0.0.1:8187/native/`. This loopback-only server sends
+strict isolation headers on documents and worker scripts. Pages uses the scoped
+service worker to add the same policies; no external server is introduced. Document-Isolation-Policy also lets a supporting
 browser isolate the app inside a non-isolated editor frame. No browser security
 protections are disabled. Chromium 137 or later supports this policy.
 
@@ -92,8 +92,10 @@ pins the Blender fork at
 [`fe16888`](https://github.com/HeyPuter/blender/tree/fe16888d9e1e5eee3070535a221dd9ae2d671a77).
 Follow that harness's Makefile and scripts to rebuild the runtime. The release
 reports build hash `b6031d3d41c3` at runtime; it does not match that source pin.
-The packed runtime removes only the binary's custom `name` section (debug
-labels); all functional sections remain byte-for-byte identical. The upstream
+The packed runtime removes the binary's custom `name` section (debug labels)
+and changes the pinned shared-memory import's initial minimum from 1 GiB to
+256 MiB. Its 4 GiB maximum, memory growth, executable instructions and data
+sections are unchanged; tests compare every section and bundled resource. The upstream
 compressed binary remains here for provenance and repeatable packing.
 `runtime-manifest.json` records the original and stripped hashes. The generated
 JavaScript preloads eight workers instead of 32; its existing dynamic worker
@@ -113,10 +115,13 @@ existing storage and are not part of this runtime cache.
 
 Repack with `python3 native/tools/pack_runtime.py`, then refresh cache keys with
 `python3 native/tools/prepare.py`. The packer requires Python 3.14+ with
-`compression.zstd`. It does not recompile Blender or change executable sections.
+`compression.zstd`. It does not recompile Blender or remove executable instructions.
 
-This reduces retained loader buffers and startup worker instantiations. It does
-not remove the binary's minimum 1 GiB shared heap or establish iPhone stability.
+This reduces retained loader buffers, startup worker instantiations and the
+initial shared heap. The heap starts at 256 MiB and can grow toward its existing
+4 GiB maximum; this is not a 256 MiB total process-memory limit. The complete
+packed runtime and resources occupy about 74 MB compressed, with resources
+loaded on demand. Smaller startup memory does not establish iPhone stability.
 Safari can still hit engine/device limits while compiling or rendering this
 experimental build. GitHub editor frame isolation is a separate requirement;
 cached files do not change the parent editor's response headers.
@@ -151,6 +156,19 @@ The embedded isolation approach was informed by the public
 and Chrome's [Document Isolation Policy documentation](https://developer.chrome.com/blog/document-isolation-policy).
 This deployment uses strict `isolate-and-require-corp` with self-hosted resources;
 it does not copy Playground's runtime or credentialless request behavior.
+
+## Browser portability verification
+
+[The compact-runtime record](verification/compact-runtime-validation.json)
+distinguishes local checks from hosted checks. Firefox's apostrophe quick-find
+shortcut is suppressed only when the app canvas has focus, so quoted Python
+works without opening the browser search bar. Mac Firefox saved and reopened a
+two-keyframe animation, read back X=2 at frame 1 and X=5 at frame 24, allocated
+a 300 MiB Python buffer, and downloaded an EEVEE PNG using the smaller heap.
+The Firefox viewport still shows duplicated grid/geometry artifacts in this
+upstream alpha port. Missing browser APIs, unsupported add-ons and desktop-only
+features cannot be supplied by caching. No all-browser or full desktop parity
+claim is made. Physical iPhone and Android tests remain outstanding.
 
 ## Verification on December 12, 2026
 
