@@ -121,7 +121,7 @@
     "tools/pack_runtime.py": "51d2964d2f601c3d7b48855bbf9b300c4243ae0313d4e0df0add843716b9537e",
     "tools/prepare.py": "5d5568352f8230d94653bcbf370bf04c1a63881eeb64a08ccd13c352178cfa63",
     "tools/serve.py": "4f368694f5366b9dab98ec05afc4238cefe4c7c4e1c04b81a733e7d6ae126d9a",
-    "verification/browser-graphics-validation.json": "79c2e1c87077fc187945ea800a9f94947908f03ec7acb3a9d21add6309ffd1e0",
+    "verification/browser-graphics-validation.json": "09cdc70ac336f78c69e73a4b195498a9e8906430f807e2ff8cde53087879c89e",
     "verification/chunk-cache-validation.json": "cec327aa517bcf3f7676cce4a2120866cb3e5a2ac6d974cddee0e968731890e1",
     "verification/compact-runtime-validation.json": "6589edebf66ef1d968a9579f2466d0f217f22daf9d1843dca707b8139e277d80",
     "verification/mac-export-validation.json": "06866aa6cd4c867129ec3594227a6157a473c0184feb9613a81369a255e81c43",

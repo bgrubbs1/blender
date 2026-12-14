@@ -6,28 +6,70 @@
     "version": "27.2",
     "before": "Metal compiler reports ambiguous select overloads in three EEVEE shaders",
     "after": "EEVEE render returned FINISHED; zero captured WebGPU errors",
-    "render_dimensions": [96, 96],
+    "render_dimensions": [
+      96,
+      96
+    ],
     "png_bytes": 6179,
     "png_crc_and_scanlines_valid": true,
     "png_sha256": "cec6490fca1636ee9ff9581c693d415a0e91d13666182e7b8b18cc993cb2522d"
   },
-  "hosted_safari": "Pending verification of this shader change on GitHub Pages",
+  "hosted_safari": {
+    "deployment_commit": "9d012d0f6306d0eb14d89e3ba46b15a2672afd87",
+    "eevee": "FINISHED at 96x96, 100%",
+    "save_reopen": {
+      "project": "shader-fix-5040e193.blend",
+      "saved_x": 3,
+      "changed_x": 9,
+      "reopened_x_readback": 3
+    },
+    "png_bytes": 6179,
+    "png_crc_and_scanlines_valid": true,
+    "png_sha256": "0107fcd4c487d83aa2f1a3e7f3d44b7e5ec529871e2cd7094b0faf43eb19a375"
+  },
   "firefox": {
     "version": "161.0.1",
     "existing_runtime": "Duplicate viewport grid and geometry remain unresolved; intermittent worker startup failure also reproduced",
     "rejected_hypotheses": [
       "Matching Safari uniform-buffer alignment to Firefox did not reproduce the drawing defect",
-      "Larger initial heap and bounded Blender/OpenImageIO threads did not resolve the diagnostic startup failure"
+      "Larger initial heap and bounded Blender/OpenImageIO threads did not resolve the diagnostic startup failure",
+      "A broader Safari comparison with Firefox buffer limits stalled and was stopped; no drawing conclusion from that comparison"
     ],
     "alternate_full_build": {
       "source": "https://github.com/GGlukyy/blender-wasm",
       "artifacts": "https://github.com/GGlukyy/blender-pages/tree/5805986617c6e7b8f85532378a32ec7831a0adf0",
       "variant": "blender-pc full build, Blender 5.3.1",
       "viewport": "Single default cube and grid rendered correctly; Python console responded",
-      "compiled_flags_observed": ["cycles", "fluid", "codec_ffmpeg", "mod_oceansim", "mod_remesh", "openvdb", "webp"],
+      "compiled_flags_observed": [
+        "cycles",
+        "fluid",
+        "codec_ffmpeg",
+        "mod_oceansim",
+        "mod_remesh",
+        "openvdb",
+        "webp"
+      ],
       "eevee": "Black canvas during render test; completion not established",
       "deployed": false
     }
   },
-  "phones": "Physical phone not available for this test; no universal browser or desktop feature-parity claim"
+  "phones": "Physical phone not available for this test; no universal browser or desktop feature-parity claim",
+  "personal_copilot_editor": {
+    "client": "Existing official personal Copilot browser client, Chromium",
+    "deployment_commit": "9d012d0f6306d0eb14d89e3ba46b15a2672afd87",
+    "python": "Completed BLENDER_EEVEE render at 96x96, 100%",
+    "view": "Completed actual canvas image tool",
+    "approvals": "Allow Once per tool",
+    "png_preview_and_download": "Passed through Images Preview Download",
+    "png_bytes": 6179,
+    "png_crc_and_scanlines_valid": true,
+    "png_sha256": "5c30d8ed5633a6d8da1051b487fff07fd0c890e6d76ebb7623396d8bca2454cc",
+    "pending_repository_changes": "Six existing changes preserved"
+  },
+  "checks": {
+    "javascript_tests": 14,
+    "python_tests": 5,
+    "extension_tests": "passed",
+    "diff_check": "passed"
+  }
 }
